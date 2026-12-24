@@ -1,0 +1,7 @@
+PRETTY_NAME="CrabOS 0.1 (Debian 13)"
+NAME="CrabOS"
+VERSION="0.1"
+VERSION_ID="13"
+VERSION_CODENAME=trixie
+ID=debian
+ID_LIKE=debian

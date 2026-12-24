@@ -1,0 +1,13 @@
+window {background:#232224;color:#fff7eb;font: 11pt "DejaVu Sans";}
+#side {background:#1c1b1d;border-radius:16px;padding:13px 10px;}
+#title {font-size:20pt;font-weight:bold;letter-spacing:-1px;color:#fff9ed;}
+#desc {color:#dfd9cf;margin-bottom:8px;}
+#note,#status {font-size:9pt;color:#c6bfb8;}
+#status {margin:0 12px 12px 27px;color:#ffb765;}
+button {background:#343234;color:#fffcf5;border:1px solid #444142;border-radius:11px;padding:9px 13px;box-shadow:none;text-shadow:none;transition:background 160ms ease;}
+button:hover {background:#494243;}
+button:active {background:#6e4430;}
+#nav {border:0;background:transparent;padding:10px;}
+#nav:hover,#nav:focus {background:#39302a;color:#ffad61;}
+#primary {background:linear-gradient(to bottom,#ff9d47,#ff8026);color:#251508;font-weight:bold;border-color:#ffa354;}
+#primary:hover {background:#ffb468;}

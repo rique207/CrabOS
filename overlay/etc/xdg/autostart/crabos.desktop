@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Centro CrabOS
+Comment=Personalizar o ambiente, gerir energia e atualizações
+Exec=crabos-start
+Icon=/usr/share/crabos/crabos.png
+Categories=Settings;System;

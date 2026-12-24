@@ -1,0 +1,9 @@
+etc/shadow m 0640 0 42
+etc/gshadow m 0640 0 42
+usr/lib/dbus-1.0/dbus-daemon-launch-helper m 4754 0 991
+var/lib/lightdm m 0750 984 984
+var/cache/lightdm m 0750 984 984
+var/lib/pulse m 0750 983 983
+usr/sbin/unix_chkpwd m 2755 0 42
+usr/bin/chage m 2755 0 42
+usr/bin/expiry m 2755 0 42

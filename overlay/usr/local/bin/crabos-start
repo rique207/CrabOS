@@ -1,0 +1,8 @@
+#!/bin/sh
+if [ ! -e "$HOME/.config/crabos-first" ];then
+ mkdir -p "$HOME/.config"
+ sleep 2
+ xfconf-query -c xfce4-desktop -l |grep '/last-image$'|while read -r p; do xfconf-query -c xfce4-desktop -p "$p" -s /usr/share/crabos/ember.jpg;done
+ touch "$HOME/.config/crabos-first"
+ exec crabos
+fi

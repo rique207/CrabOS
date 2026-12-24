@@ -1,0 +1,8 @@
+@define-color theme_selected_bg_color #d95213;
+@define-color theme_selected_fg_color #ffffff;
+.xfce4-panel { background-color:rgba(32,30,31,0.96); color:#fff7ec; }
+.xfce4-panel button { border-radius:9px; transition: background-color 140ms ease; }
+.xfce4-panel button:hover { background:#514237; }
+.xfce4-panel button:checked { background:#ac4316; }
+progressbar progress, scale highlight, switch:checked { background:#ee6921; border-color:#db5615; }
+selection, treeview.view:selected, iconview.view:selected {background-color:#b8430a;color:white;}
