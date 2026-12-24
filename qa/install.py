@@ -1,0 +1,100 @@
+"""Exercise Calamares with a new virtual disk. No host device passthrough."""
+import subprocess as sp, time, sys, shutil, tempfile, secrets, csv, io, re
+from pathlib import Path
+from PIL import Image
+mode=sys.argv[1]
+assert mode in ('bios','uefi')
+snap=Path("shots")
+snap.mkdir(exist_ok=True)
+tmp=tempfile.TemporaryDirectory()
+disk=Path(tmp.name)/'disk.qcow2'
+sp.run(["qemu-img","create","-f","qcow2",str(disk),"42G"],check=True)
+args="qemu-system-x86_64 -accel kvm -cpu host -smp 2 -m 4096 -nic none -display none -monitor stdio -usb -device usb-tablet".split()
+args+=["-drive",f"file={disk},format=qcow2,if=virtio"]
+if mode=='uefi':
+    vars=Path(tmp.name)/'vars.fd'
+    shutil.copyfile('/usr/share/OVMF/OVMF_VARS_4M.fd',vars)
+    args+=['-drive','if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd','-drive',f'if=pflash,format=raw,file={vars}']
+def boot(live):
+    extra=['-boot','once=d','-cdrom','CrabOS-0.2-amd64.iso'] if live else []
+    return sp.Popen(args+extra,stdin=sp.PIPE,stdout=sp.DEVNULL,text=True)
+def cmd(s,delay=.16):
+    vm.stdin.write(s+'\n')
+    vm.stdin.flush()
+    time.sleep(delay)
+def key(k,t=.13): cmd('sendkey '+k+' 40',t)
+def type_text(text):
+    for c in text: key({'-':'minus',' ':'spc'}.get(c,c))
+def shot(name):
+    global w,h
+    path=Path(tmp.name)/'s.ppm'
+    cmd("screendump "+str(path),.5)
+    im=Image.open(path)
+    w,h=im.size
+    im.save(snap/(name+'.jpg'),quality=90)
+    tsv=sp.check_output(['tesseract',str(path),'stdout','--psm','11','tsv'],stderr=sp.DEVNULL,text=True)
+    words=[(r['text'].strip(),int(r['left'])+int(r['width'])//2,int(r['top'])+int(r['height'])//2) for r in csv.DictReader(io.StringIO(tsv),delimiter='\t',quoting=csv.QUOTE_NONE) if r.get('text','').strip()]
+    print(name,w,h,' '.join(x[0] for x in words)[:600],flush=True)
+    return words
+def find(words,word):
+    return next(((x,y) for t,x,y in words if t.strip(' .:|_[]()').lower()==word and x>w*.24),None)
+def click(x,y,delay=1):
+    cmd(f'mouse_move {int(x*32767/w)} {int(y*32767/h)}')
+    cmd('mouse_button 1')
+    cmd('mouse_button 0',delay)
+def advance(words):
+    pos=find(words,'next')
+    if pos: click(*pos,2)
+    else: key('alt-n',2)
+vm=boot(True)
+try:
+    time.sleep(48)
+    key('alt-f2',2)
+    type_text('crabos-install')
+    time.sleep(1)
+    key('ret',14)
+    for name in ['welcome','region','keyboard']:
+        words=shot(name)
+        advance(words)
+    words=shot('partition')
+    pos=find(words,'erase')
+    if not pos: raise RuntimeError('No erase option on the blank VM disk')
+    click(*pos,2)
+    advance(shot('chosen'))
+    words=shot('account')
+    if not (find(words,'name') or find(words,'password')): raise RuntimeError('Check user page')
+    type_text('tester')
+    for _ in range(3): key('tab',.35)
+    pwd=secrets.token_hex(9)
+    type_text(pwd)
+    key('tab')
+    type_text(pwd)
+    time.sleep(1)
+    advance(words)
+    words=shot('review')
+    install=next(((x,y) for t,x,y in words if 'install' in t.lower() and x>w*.6 and y>h*.7),None)
+    if not install: raise RuntimeError('Check summary')
+    click(*install)
+    words=shot('confirm')
+    pos=find(words,'now')
+    if pos: click(*pos)
+    else: key('alt-i')
+    for i in range(28):
+        time.sleep(10)
+        words=shot('progress'+str(i))
+        if find(words,'failed') or find(words,'error'): raise RuntimeError('Check installation log')
+        if find(words,'done') or find(words,'finished') or find(words,'all') and find(words,'set'): break
+    else: raise RuntimeError('Installation timed out')
+    cmd('system_powerdown',5)
+    if vm.poll() is None: vm.terminate()
+    vm.wait()
+    vm=boot(False)
+    time.sleep(38)
+    shot('cold-boot')
+    type_text(pwd)
+    key('ret',14)
+    shot('login')
+finally:
+    vm.terminate()
+    vm.wait()
+    tmp.cleanup()
