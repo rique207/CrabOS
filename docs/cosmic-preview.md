@@ -4,7 +4,7 @@ Esta imagem experimental destina-se a testes numa máquina virtual x86-64 com 4 
 
 ### Limitações desta prévia
 
-A sessão live arrancou em QEMU. A instalação e a migração ainda estão em validação. A conta é criada durante a instalação no Calamares. A escolha de avatar no primeiro arranque e o novo desenho do bloqueio estão por concluir. O bloqueio usa o COSMIC. O Wi-Fi físico, a captura no Wayland, a instalação completa do ArtCraft e a execução de programas Windows ainda precisam de testes.
+[Os testes em QEMU](https://github.com/rique207/CrabOS/actions/runs/51627840378) passaram em BIOS e UEFI, incluindo instalação em disco virtual vazio, arranque sem a ISO e primeiro login. A migração do 1.x e a instalação em hardware físico ainda não foram validadas. A conta é criada durante a instalação no Calamares. A escolha de avatar no primeiro arranque e o novo desenho do bloqueio estão por concluir. O bloqueio usa o COSMIC. O Wi-Fi físico, a captura no Wayland, a instalação completa do ArtCraft e a execução de programas Windows ainda precisam de testes.
 
 ### Ambiente
 
