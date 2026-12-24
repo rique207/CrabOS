@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+mode=on
+flag="$HOME/.config/crabos-opaque"
+case "${1:-}" in
+  on) if [ -f "$flag" ]; then unlink "$flag"; fi ;;
+  off) touch "$flag" ;;
+esac
+if [ -e "$flag" ]; then mode=off; fi
+if [ "$mode" = on ]; then alpha=85; else alpha=100; fi
+for key in enter-opacity leave-opacity; do
+  path="/panels/panel-1/$key"
+  xfconf-query -c xfce4-panel -p "$path" -s "$alpha" 2>/dev/null || xfconf-query -c xfce4-panel -p "$path" -n -t uint -s "$alpha"
+done
+if [ "$#" -eq 0 ]; then
+ exec /usr/local/bin/crabos-glass "$mode"
+fi
+exec /usr/local/bin/crabos-glass "$mode" apply

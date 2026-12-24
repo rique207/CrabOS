@@ -1,7 +1,11 @@
 #!/bin/sh
 set -eu
-wall=Ember
-if [ -f "$HOME/.config/crabos-wall" ] && grep -qx Cove "$HOME/.config/crabos-wall"; then wall=Cove; fi
+wall=Halo
+if [ -f "$HOME/.config/crabos-wall" ]; then
+ choice=$(cat "$HOME/.config/crabos-wall")
+ case "$choice" in Ember|Cove|Halo) wall=$choice;; esac
+fi
+case "${1:-}" in Cove|Ember|Halo) wall=$1;; esac
 file=/usr/share/crabos/$wall.jpg
 setkey(){
  xfconf-query -c xfce4-desktop -p "$1" -s "$3" 2>/dev/null || xfconf-query -c xfce4-desktop -p "$1" -n -t "$2" -s "$3"

@@ -10,3 +10,5 @@ button.suggested-action {background:#f98b3e;color:#221910;border-radius:7px;}
 entry:focus {border-color:#ff8b38;}
 
 #clock-button { padding:0 12px; }
+
+.xfce4-panel > box > widget:first-child { margin-left:112px; }

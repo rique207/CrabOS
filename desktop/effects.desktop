@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=CrabOS transparency
+Exec=/usr/local/bin/crabos-effects
+OnlyShowIn=XFCE;
+NoDisplay=true

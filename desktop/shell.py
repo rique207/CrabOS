@@ -67,56 +67,87 @@ def display_menu():
     window.set_decorated(False)
     window.set_skip_taskbar_hint(True)
     window.set_keep_above(True)
+    screen=window.get_screen()
+    visual=screen.get_rgba_visual()
+    if visual and screen.is_composited(): window.set_visual(visual)
     area=Gdk.Display.get_default().get_monitor_at_point(*Gdk.Display.get_default().get_default_seat().get_pointer().get_position()[1:]).get_workarea()
     window.connect("map",lambda w: w.move(area.x+(area.width-w.get_size().width)//2,area.y+max(0,area.height-w.get_size().height-10)))
     window.connect("focus-out-event",lambda w,*_:w.destroy())
-    main=box(True,14)
-    main.set_border_width(22)
+    window.get_style_context().add_class("start")
+    conf=Path.home()/".config"
+    if not (conf/"crabos-opaque").exists():
+        wall=(conf/"crabos-wall").read_text().strip() if (conf/"crabos-wall").exists() else "Halo"
+        if wall in ("Ember","Cove","Halo"):
+            window.get_style_context().add_class(wall)
+    main=box(True,12)
+    main.set_border_width(18)
     window.add(main)
     search=put(main,Gtk.SearchEntry())
     search.set_placeholder_text("Search apps")
-    title=put(main,box())
-    heading=put(title,label("Pinned","section"),True)
-    put(title,button(label("All apps   ›"),lambda:run("xfce4-appfinder"),"small"))
-    grid=put(main,Gtk.Grid(column_spacing=3,row_spacing=4,column_homogeneous=True))
-    pins=[("files","Files","thunar"),("web","Browser","firefox-esr"),("notes","Notes","mousepad"),("settings","Settings","crabos"),("store","Software","synaptic-pkexec"),("screen","Display","xfce4-display-settings"),("photo","Wallpapers","crabos --wall"),("power","Battery","xfce4-power-manager-settings"),("terminal","Terminal","xfce4-terminal"),("trash","Trash","thunar trash:///")]
-    if live: pins[8]=("install","Install","crabos-install")
+    panes=put(main,box(False,14))
+    left=put(panes,box(True,1))
+    left.set_size_request(246,318)
+    put(panes,Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
+    right=put(panes,box(True,3))
+    right.set_size_request(212,-1)
+    pins=[("files","Files","thunar"),("web","Browser","firefox-esr"),("notes","Notes","mousepad"),("store","Software","synaptic-pkexec"),("settings","Settings","crabos"),("photo","Personalize","crabos --wall"),("install","Install CrabOS","crabos-install") if live else ("terminal","Terminal","xfce4-terminal")]
+    apps=[]
+    shortcuts={
+      "Files":[("Home folder","thunar"),("Trash","thunar trash:///")],
+      "Browser":[("New window","firefox-esr --new-window about:blank"),("Private window","firefox-esr --private-window")],
+      "Notes":[("New document","mousepad --disable-server")],
+      "Software":[("Manage packages","synaptic-pkexec"),("Windows apps","winecfg")],
+      "Settings":[("Display","xfce4-display-settings"),("Bluetooth","blueman-manager"),("Connections","nm-connection-editor"),("Power","xfce4-power-manager-settings")],
+      "Personalize":[("Wallpaper","crabos --wall"),("Appearance","xfce4-appearance-settings")],
+      "Install CrabOS":[("Open installer","crabos-install")],
+      "Terminal":[("New window","xfce4-terminal")]}
+    def tasks(name):
+        for w in right.get_children(): w.destroy()
+        put(right,label(name,"section"))
+        for title,cmd in shortcuts[name]:
+            put(right,button(label(title),lambda *_args,c=cmd:run(c),"action"))
+        if name=="Install CrabOS":
+            note=put(right,label("Select your language on the first screen. Back up files before installing.","muted"))
+            note.set_line_wrap(True)
+            note.set_max_width_chars(23)
+        right.show_all()
     def launch(app):
         try: app.launch([],None)
         except GLib.Error as e: error(e)
         else: window.destroy()
-    apps=[]
     def render(*_):
-        for w in grid.get_children(): grid.remove(w)
+        for w in left.get_children(): w.destroy()
         q=search.get_text().strip().casefold()
-        heading.set_text("Results" if q else "Pinned")
         if q and not apps:
             apps.extend(sorted([a for a in Gio.AppInfo.get_all() if a.should_show()],key=lambda a:a.get_display_name().casefold()))
-        choices=[(a.get_icon(),a.get_display_name(),a) for a in apps if q in a.get_display_name().casefold()][:10] if q else pins
-        for n,(icon,name,cmd) in enumerate(choices):
-            col=box(True,6)
-            if isinstance(cmd,str): pic=image(icon,42)
+        choices=[(a.get_icon(),a.get_display_name(),a) for a in apps if q in a.get_display_name().casefold()][:7] if q else pins
+        for icon,name,cmd in choices:
+            row=box(False,12)
+            if isinstance(cmd,str): pic=image(icon,32)
             else:
-                pic=Gtk.Image.new_from_gicon(icon or Gio.ThemedIcon.new("application-x-executable"),Gtk.IconSize.DIALOG)
-                pic.set_pixel_size(39)
-            put(col,pic)
-            text=put(col,label(name,"caption"))
-            text.set_xalign(.5)
-            text.set_max_width_chars(10)
+                pic=Gtk.Image.new_from_gicon(icon or Gio.ThemedIcon.new("application-x-executable"),Gtk.IconSize.DND)
+                pic.set_pixel_size(32)
+            put(row,pic)
+            text=put(row,label(name),True)
+            text.set_max_width_chars(18)
             text.set_ellipsize(3)
-            b=button(col,lambda c=cmd:run(c) if isinstance(c,str) else launch(c),"tile")
-            if len(name)>10: b.set_tooltip_text(name)
-            grid.attach(b,n%5,n//5,1,1)
-        if not choices: grid.attach(label("No matching apps"),0,0,5,1)
-        grid.show_all()
+            b=put(left,button(row,lambda c=cmd:run(c) if isinstance(c,str) else launch(c),"pin"))
+            if not q:
+                put(row,label("›","arrow"))
+                b.connect("enter-notify-event",lambda *_,n=name:tasks(n))
+                b.connect("focus-in-event",lambda *_,n=name:tasks(n))
+        if not choices: put(left,label("No matching apps","muted"))
+        left.show_all()
+        tasks("Settings")
     search.connect("search-changed",render)
-    search.connect("activate",lambda *_:grid.get_child_at(0,0).activate())
-    grid.set_size_request(490,176)
+    search.connect("activate",lambda *_:left.get_children()[0].activate())
     render()
     put(main,Gtk.Separator())
     foot=put(main,box())
-    put(foot,label("CrabOS    ·    Live session" if live else GLib.get_real_name(),"muted"),True)
+    put(foot,item("grid","All apps","xfce4-appfinder","small"))
+    put(foot,box(),True)
     put(foot,item("off","Power","xfce4-session-logout","small"))
+
 def preferences():
     root=box(False,0)
     window.add(root)
@@ -145,7 +176,7 @@ def preferences():
     put(home,item("settings","All system settings","xfce4-settings-manager"))
     design=page("photo","Personalize","Choose a wallpaper")
     row=put(design,box())
-    for name in ["Ember","Cove"]:
+    for name in ["Halo","Ember","Cove"]:
         col=box(True)
         put(col,Gtk.Image.new_from_file(str(ROOT/(name+"-small.jpg"))))
         put(col,label(name))
@@ -154,6 +185,11 @@ def preferences():
     bar=put(design,box())
     for key,name in [("bar","Full width"),("dock","Compact dock")]:
         put(bar,button(label(name),lambda k=key:setbar(k)),True)
+    effects=put(design,box())
+    put(effects,label("Transparency"),True)
+    toggle=put(effects,Gtk.Switch())
+    toggle.set_active(not (Path.home()/".config/crabos-opaque").exists())
+    toggle.connect("notify::active",lambda sw,*_:run("crabos-effects "+("on" if sw.get_active() else "off"),True))
     put(design,item("screen","Display and scaling","xfce4-display-settings"))
     energy=page("power","Power","Available profiles depend on your hardware.")
     for name,profile in [("Balanced","balanced"),("Energy saver","power-saver"),("Performance","performance")]:

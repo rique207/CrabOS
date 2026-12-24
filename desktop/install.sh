@@ -12,25 +12,29 @@ for name in grid files web settings store install screen power photo terminal no
   cp /tmp/icon-$i.png "$art/$name.png"
   i=$((i+1))
 done
-for name in Ember Cove; do
-  convert "$art/$name.jpg" -thumbnail '180x100^' -gravity center -extent 180x100 "$art/$name-small.jpg"
+for name in Halo Ember Cove; do
+  convert "$art/$name.jpg" -resize 180x110^ -gravity center -extent 165x110 -blur 0x13 -fill "#131420" -colorize 64% -resize 560x480! "$art/$name-soft.jpg"
+  convert "$art/$name.jpg" -thumbnail '122x72^' -gravity center -extent 122x72 "$art/$name-small.jpg"
 done
-convert "$art/Ember.jpg" -thumbnail '420x132^' -gravity center -extent 420x132 "$art/banner.jpg"
+convert "$art/Halo.jpg" -thumbnail '420x132^' -gravity center -extent 420x132 "$art/banner.jpg"
+cc -O2 -Wall desktop/glass.c -lX11 -o fs/usr/local/bin/crabos-glass
+install -m755 desktop/effects fs/usr/local/bin/crabos-effects
+install -m644 desktop/effects.desktop fs/etc/xdg/autostart/crabos-effects.desktop
 install -m755 desktop/shell.py fs/usr/local/bin/crabos
 install -m755 desktop/crabos-install fs/usr/local/bin/
 install -m755 desktop/crabos-start fs/usr/local/bin/
 install -m644 desktop/shell.css "$art/"
 install -Dm644 desktop/gtk.css fs/etc/skel/.config/gtk-3.0/gtk.css
 python3 desktop/panel.py fs
-cp "$art/Ember.jpg" "$art/ember.jpg"
+cp "$art/Halo.jpg" "$art/ember.jpg"
 # New monitor fallback for Xfdesktop, including its stock symlinks.
 for file in fs/usr/share/backgrounds/xfce/xfce-x*.{png,jpg,svg} fs/usr/share/backgrounds/xfce/xfce*.svg fs/usr/share/xfce4/backdrops/xfce*.{png,jpg,svg}; do
   if [ -e "$file" ] || [ -L "$file" ]; then
-    ln -sfn /usr/share/crabos/Ember.jpg "$file"
+    ln -sfn /usr/share/crabos/Halo.jpg "$file"
   fi
 done
 ls -la fs/usr/share/backgrounds/xfce/ || true
-sed -i '/default-user-image/d;s/ember.jpg/Ember.jpg/' fs/etc/lightdm/lightdm-gtk-greeter.conf
+sed -i '/default-user-image/d;s/ember.jpg/Halo.jpg/' fs/etc/lightdm/lightdm-gtk-greeter.conf
 sed -i 's/0\.1/0.2/g' fs/usr/lib/os-release
 sed -i 's/^Name=.*/Name=CrabOS Settings/;s/^Comment=.*/Comment=Personalization, power and updates/;s@^Icon=.*@Icon=/usr/share/crabos/settings.png@' fs/usr/share/applications/crabos.desktop fs/etc/xdg/autostart/crabos.desktop
 sed -i 's@^Exec=.*@Exec=/usr/local/bin/crabos-install@;s@^Icon=.*@Icon=/usr/share/crabos/install.png@;s/^Name=.*/Name=Install CrabOS/' fs/usr/share/applications/calamares*.desktop

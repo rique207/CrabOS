@@ -14,3 +14,14 @@
 #shell #primary:hover {background:#ffb364;}
 #shell entry {background:#14171d;color:white;border:1px solid #434651;border-bottom:2px solid #ff913d;border-radius:9px;padding:7px 12px;}
 #shell separator {background:#3a3f49;}
+#shell.start {border-radius:14px; border:1px solid rgba(255,255,255,.16);background-size:cover;}
+#shell.Halo {background-image:url("Halo-soft.jpg");}
+#shell.Ember {background-image:url("Ember-soft.jpg");}
+#shell.Cove {background-image:url("Cove-soft.jpg");}
+#shell.start separator {background:rgba(255,255,255,.13);}
+#shell.start #section {padding:8px 10px 6px;font-size:15px;}
+#shell.start #pin {padding:5px 9px;border-radius:7px;}
+#shell.start #small, #shell.start #action {padding:6px 10px;background:transparent;}
+#shell.start #pin:hover, #shell.start #small:hover, #shell.start #action:hover {background:rgba(255,255,255,.15);}
+#shell.start #arrow {color:#d4c9d2;font-size:18px;}
+#shell.start entry {background:rgba(10,11,18,.48);border-color:rgba(255,255,255,.1);border-bottom-color:#ff8b38;}
