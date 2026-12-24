@@ -1,0 +1,33 @@
+name: Publish CrabOS test ISO
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/coast-preview.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'rique207/CrabOS'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51582610852
+          name: image
+      - name: Verify candidate hash and publish prerelease
+        run: |
+          set -euo pipefail
+          test "$(gh run view 51582610852 --json conclusion --jq .conclusion)" = success
+          grep -Fx '2f2d09a6b4dabe1fac349c6168e6591269c21ada10340a3eab0eec35e156753c  CrabOS-1.1-amd64.iso' SHA256SUMS
+          sha256sum -c SHA256SUMS
+          curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/docs/coast.md" -o release.md
+          gh release create v1.1.0-rc1 --prerelease --target "$GITHUB_SHA" --title "CrabOS 1.1 RC1 · Coast" --notes-file release.md CrabOS-1.1-amd64.iso SHA256SUMS
+          mkdir check
+          gh release download v1.1.0-rc1 --dir check
+          cmp SHA256SUMS check/SHA256SUMS
+          (cd check && sha256sum -c SHA256SUMS)
