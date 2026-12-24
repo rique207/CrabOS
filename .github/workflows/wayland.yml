@@ -14,7 +14,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 51598480708
+          run-id: 51599395767
           name: package
       - run: |
           export DEBIAN_FRONTEND=noninteractive
@@ -42,7 +42,8 @@ jobs:
           grim /tmp/search.png
           pgrep -x coast
           pgrep -x mako
-          wlrctl pointer move 0 1200
+          test $(find ~/.local/share/icons/CoastPersonal/scalable -name '*.png' | wc -l) = 12
+          wlrctl pointer move 540 1200
           sleep 1
           grim /tmp/dock.png
           ls -l ~/.local/share/icons/CoastPersonal/scalable
