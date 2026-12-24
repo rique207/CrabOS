@@ -1,6 +1,7 @@
 #!/bin/sh
 # Launch only from live media, after checking installer dependencies.
 set -eu
+export PATH=/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
 fail() {
   xmessage -center "Setup cannot start: $1. Restart from a verified CrabOS USB image." || true
   exit 1

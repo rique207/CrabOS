@@ -74,7 +74,7 @@ def display_menu():
     main.set_border_width(22)
     window.add(main)
     search=put(main,Gtk.SearchEntry())
-    search.set_placeholder_text("Search installed apps")
+    search.set_placeholder_text("Search apps")
     title=put(main,box())
     heading=put(title,label("Pinned","section"),True)
     put(title,button(label("All apps   ›"),lambda:run("xfce4-appfinder"),"small"))
@@ -95,7 +95,7 @@ def display_menu():
         choices=[(a.get_icon(),a.get_display_name(),a) for a in apps if q in a.get_display_name().casefold()][:10] if q else pins
         for n,(icon,name,cmd) in enumerate(choices):
             col=box(True,6)
-            if isinstance(cmd,str): pic=image(icon,39)
+            if isinstance(cmd,str): pic=image(icon,42)
             else:
                 pic=Gtk.Image.new_from_gicon(icon or Gio.ThemedIcon.new("application-x-executable"),Gtk.IconSize.DIALOG)
                 pic.set_pixel_size(39)
@@ -115,7 +115,7 @@ def display_menu():
     render()
     put(main,Gtk.Separator())
     foot=put(main,box())
-    put(foot,label("CrabOS   /   Live session" if live else GLib.get_real_name(),"muted"),True)
+    put(foot,label("CrabOS    ·    Live session" if live else GLib.get_real_name(),"muted"),True)
     put(foot,item("off","Power","xfce4-session-logout","small"))
 def preferences():
     root=box(False,0)

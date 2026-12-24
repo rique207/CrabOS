@@ -9,4 +9,4 @@ selection, treeview.view:selected, iconview.view:selected {background-color:#b84
 button.suggested-action {background:#f98b3e;color:#221910;border-radius:7px;}
 entry:focus {border-color:#ff8b38;}
 
-#separator-14 { min-width:130px; }
+#clock-button { padding:0 12px; }

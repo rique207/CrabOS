@@ -44,5 +44,5 @@ sed -i 's/^XKBLAYOUT=.*/XKBLAYOUT="us"/' fs/etc/default/keyboard
 sed -i -E 's/^# *(en_US.UTF-8 UTF-8|pt_PT.UTF-8 UTF-8|pt_BR.UTF-8 UTF-8)$/\1/' fs/etc/locale.gen
 chroot fs locale-gen
 chroot fs /usr/bin/python3 -c 'import gi; gi.require_version("Gtk","3.0");from gi.repository import Gtk,Gio,GdkPixbuf'
-for prog in calamares-install-debian thunar xfce4-appfinder; do chroot fs /bin/sh -c "command -v $prog"; done
+for prog in /usr/sbin/grub-install /usr/bin/unsquashfs calamares-install-debian thunar xfce4-appfinder; do chroot fs /bin/sh -c "command -v $prog"; done
 truncate -s0 fs/etc/machine-id
