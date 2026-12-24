@@ -107,8 +107,13 @@ try:
     words=shot('review')
     assert (w,h)==(1280,800) and any('/dev/vda' in t for t,_,_ in words)
     click(1008,692,3)
-    words=shot('confirm')
-    if not any(t.lower() in ('undo','continue','changes.','changes','now') for t,_,_ in words): raise RuntimeError('No confirmation')
+    pointer(2000,2000,False)
+    for attempt in range(6):
+        time.sleep(2)
+        words=shot('confirm'+str(attempt))
+        if any(t.lower() in ('undo','continue','changes.','changes','now') for t,_,_ in words): break
+        if attempt==1:key('alt-i',1)
+    else: raise RuntimeError('No confirmation')
     click(738,406,2)
     pointer(2000,2000,False)
     for i in range(28):
