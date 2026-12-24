@@ -14,20 +14,24 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 51597156756
+          run-id: 51598480708
           name: package
       - run: |
           export DEBIAN_FRONTEND=noninteractive
           sed -i 's/^Components: main$/Components: main non-free-firmware/' /etc/apt/sources.list.d/debian.sources
           apt-get update -qq
-          apt-get install -y --no-install-recommends libglib2.0-bin procps dbus-x11 dbus-user-session libgl1-mesa-dri grim fonts-cantarell adwaita-icon-theme libnotify-bin imagemagick ./Coast.deb
+          apt-get install -y --no-install-recommends wlrctl procps dbus-x11 dbus-user-session libgl1-mesa-dri grim fonts-cantarell adwaita-icon-theme libnotify-bin imagemagick ./Coast.deb
           useradd -m tester
           install -d -o tester /tmp/runtime
           cat >/tmp/test <<'EOF'
           set -ex
           export XDG_RUNTIME_DIR=/tmp/runtime WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman XDG_SESSION_TYPE=wayland
+          export XDG_CONFIG_HOME=$HOME/.config
+          mkdir -p "$XDG_CONFIG_HOME"
+          gsettings set org.gnome.desktop.interface accent-color orange
           /usr/lib/crabos/session &
-          sleep 6
+          pid=$!
+          sleep 18
           export WAYLAND_DISPLAY=$(ls /tmp/runtime | grep '^wayland-[0-9]$' | head -1)
           grim /tmp/desktop.png
           crab-desktop --widgets &
@@ -37,7 +41,12 @@ jobs:
           sleep 2
           grim /tmp/search.png
           pgrep -x coast
-          labwc -e
+          pgrep -x mako
+          wlrctl pointer move 0 1200
+          sleep 1
+          grim /tmp/dock.png
+          ls -l ~/.local/share/icons/CoastPersonal/scalable
+          kill "$pid"
           EOF
           runuser -u tester -- sh -c 'cd /home/tester && dbus-run-session bash /tmp/test'
       - uses: actions/upload-artifact@v4
