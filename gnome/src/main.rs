@@ -1,3 +1,4 @@
+mod theme;
 use gtk::{gio,glib,prelude::*, Align, Box as Row, Button, Label, Orientation::{Horizontal,Vertical}, Application, ApplicationWindow};
 
 
@@ -24,7 +25,7 @@ fn card(parent:&Row,title:&str,image:&str,control:&impl IsA<gtk::Widget>){
 fn desktop_options(win:&ApplicationWindow) {
     let dialog=win;
     dialog.set_title(Some("Desktop"));
-    dialog.set_default_size(440,440);
+    dialog.set_default_size(680,500);
     dialog.add_css_class("settings");
     let col=Row::new(Vertical,8);
     col.add_css_class("options");
@@ -45,7 +46,7 @@ fn desktop_options(win:&ApplicationWindow) {
     picker.set_selected(colors.iter().position(|v|ui.string("accent-color")==*v).unwrap_or(0) as u32);
     picker.connect_selected_notify(move |s|if let Some(v)=colors.get(s.selected() as usize){let _=ui.set_string("accent-color",v);});
     card(&col,"Accent","applications-graphics-symbolic",&picker);
-    let note=label("Optional app icons");
+    let note=label("App icons");
     note.set_margin_top(12);
     col.append(&note);
     let links=Row::new(Horizontal,6);
@@ -54,13 +55,13 @@ fn desktop_options(win:&ApplicationWindow) {
     let actions=Row::new(Horizontal,6);
     let get=Button::with_label("Download & apply");
     get.add_css_class("current");
-    let reset=Button::with_label("Use CrabOS icons");
+    let reset=Button::with_label("Use defaults");
     let status=label("");
     status.set_wrap(true);
     let msg=status.clone();
     reset.connect_clicked(move |_|{
         let ui=gio::Settings::new("org.gnome.desktop.interface");
-        if ui.set_string("icon-theme","Adwaita").is_ok(){msg.set_text("CrabOS icons restored.");}
+        if ui.set_string("icon-theme","Adwaita").is_ok(){msg.set_text("Default icons restored.");}
     });
     let text=status.clone();
     let reset_ref=reset.clone();
@@ -76,7 +77,7 @@ fn desktop_options(win:&ApplicationWindow) {
                 Ok(p)=>p.wait_check_future().await.is_ok(),
                 Err(_)=>false,
             };
-            message.set_text(if ok{"Icon pack applied."}else{"Download failed. Check your connection."});
+            message.set_text(if ok{"Icon pack applied."}else{"Some icons unavailable. Check your connection."});
             b.set_sensitive(true);
             other.set_sensitive(true);
         });
@@ -85,7 +86,31 @@ fn desktop_options(win:&ApplicationWindow) {
     actions.append(&reset);
     col.append(&actions);
     col.append(&status);
-    dialog.set_child(Some(&col));
+    let animations=gtk::Switch::new();
+    gio::Settings::new("org.gnome.desktop.interface").bind("enable-animations",&animations,"active").build();
+    card(&col,"Animations","media-playback-start-symbolic",&animations);
+    let pages=gtk::Stack::new();
+    pages.set_transition_type(gtk::StackTransitionType::Crossfade);
+    pages.set_hexpand(true);
+    let appearance=Row::new(Vertical,8);
+    let extras=Row::new(Vertical,8);
+    for page in [&appearance,&extras]{page.add_css_class("options");}
+    for i in 0..4 {
+        if let Some(child)=col.first_child(){
+            col.remove(&child);
+            if i<2 {extras.append(&child);}else{appearance.append(&child);}
+        }
+    }
+    if let Some(anim)=col.last_child(){col.remove(&anim);appearance.append(&anim);}
+    pages.add_titled(&appearance,Some("appearance"),"Personalization");
+    pages.add_titled(&extras,Some("widgets"),"Widgets");
+    pages.add_titled(&col,Some("icons"),"App icons");
+    let side=gtk::StackSidebar::new();
+    side.set_stack(&pages);
+    side.set_width_request(182);
+    let content=Row::new(Horizontal,0);
+    content.append(&side);content.append(&pages);
+    dialog.set_child(Some(&content));
     dialog.present();
 }
 
@@ -303,10 +328,12 @@ fn main(){
     let app=Application::builder().application_id(if find{"org.crabos.Search"}else if widgets{"org.crabos.Widgets"}else if mode=="--files"{"org.crabos.Files"}else if mode=="--editor"{"org.crabos.Editor"}else{"org.crabos.Updates"}).build();
     app.connect_activate(move |app|{
         if let Some(existing)=app.active_window(){existing.present();return}
+        theme::install();
         let style=gtk::CssProvider::new();
         style.load_from_data(include_str!("../glass.css"));
         gtk::style_context_add_provider_for_display(&gtk::gdk::Display::default().unwrap(),&style,800);
         let win=ApplicationWindow::builder().application(app).title(if find{"Search apps"}else{"Software Update"}).build();
+        if !find{win.add_css_class("settings");}
         if find{search(&win)}else{
             if widgets {desktop_options(&win);return;}
             win.set_default_size(720,480);

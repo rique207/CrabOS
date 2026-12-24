@@ -1,3 +1,4 @@
+#[path="../theme.rs"] mod theme;
 use gtk::{gio,glib,prelude::*,Align,Application,ApplicationWindow,Box as Row,Button,Label,Orientation::{Horizontal,Vertical}};
 use gtk4_layer_shell::{LayerShell,Edge,Layer};
 use std::{fs,cell::Cell,rc::Rc,time::Duration};
@@ -103,13 +104,24 @@ fn dock(app:&Application){
         if name=="Install" && !std::path::Path::new("/run/live/medium").exists(){continue;}
         let b=action("",cmd,args);
         let image=gtk::Image::from_icon_name(if icon=="coast-files" {"system-file-manager"} else {icon});
+        let prefs=gio::Settings::new("org.gnome.desktop.interface");
         let reload=move |image:&gtk::Image|{
             let path=glib::user_data_dir().join("icons/CoastPersonal/scalable").join(format!("{icon}.png"));
-            if path.exists(){image.set_from_file(Some(path));}
+            if prefs.string("icon-theme")=="CoastPersonal" && path.exists(){
+                image.set_from_file(Some(path));
+            }else{
+                image.set_icon_name(Some(if icon=="coast-files"{"system-file-manager"}else{icon}));
+            }
         };
         reload(&image);
         let target=image.clone();
-        glib::timeout_add_seconds_local_once(35,move ||reload(&target));
+        let mut last=None;
+        glib::timeout_add_seconds_local(4,move ||{
+            let path=glib::user_data_dir().join("icons/CoastPersonal/scalable").join(format!("{icon}.png"));
+            let state=(gtk::Settings::default().and_then(|s|s.gtk_icon_theme_name()),path.exists());
+            if last.as_ref()!=Some(&state){reload(&target);last=Some(state);}
+            glib::ControlFlow::Continue
+        });
         image.set_pixel_size(50);
         b.set_child(Some(&image));
         b.set_tooltip_text(Some(name));
@@ -173,7 +185,7 @@ fn main(){
         let style=gtk::CssProvider::new();
         style.load_from_data(include_str!("../../coast.css"));
         gtk::style_context_add_provider_for_display(&gtk::gdk::Display::default().unwrap(),&style,800);
-        panel(app);dock(app);widgets(app);
+        theme::install();panel(app);dock(app);widgets(app);
     });
     app.run();
 }
