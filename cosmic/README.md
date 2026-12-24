@@ -1,6 +1,6 @@
 # Crab OS • Arquitetura COSMIC
 
-**Estado — proposta de implementação e perfil inicial, sem ISO COSMIC publicada.** A versão 1.2 usa labwc e GTK. Arrancou em modo live BIOS e UEFI. O teste de instalação expirou na confirmação do Calamares. Não há validação de instalação completa nem de Wi-Fi físico.
+**Roteiro técnico.** A [prévia 2.0](../docs/cosmic-preview.md) implementa parte deste desenho. O ArtCraft passou a ser opcional após a instalação. Os critérios abaixo descrevem a meta para a edição estável.
 
 O objetivo desta edição é permitir que um utilizador vindo do Windows abra ficheiros, instale aplicações, crie uma conta local e mantenha o computador atualizado sem precisar do terminal.
 
