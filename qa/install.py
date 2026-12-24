@@ -23,7 +23,7 @@ def cmd(s,delay=.16):
     vm.stdin.write(s+'\n')
     vm.stdin.flush()
     time.sleep(delay)
-def pointer(x,y):
+def pointer(x,y,press=True):
     with socket.socket(socket.AF_UNIX) as sock:
         sock.connect('/tmp/crab-qmp')
         reader=sock.makefile('rb')
@@ -37,6 +37,7 @@ def pointer(x,y):
         execute('qmp_capabilities')
         execute('input-send-event',events=[{"type":"abs","data":{"axis":a,"value":v}} for a,v in [('x',x),('y',y)]])
         time.sleep(.2)
+        if not press: return
         for down in (True,False):
             execute('input-send-event',events=[{"type":"btn","data":{"button":"left","down":down}}])
             time.sleep(.12)
@@ -68,6 +69,14 @@ vm=boot(True)
 try:
     time.sleep(58)
     shot('desktop')
+    pointer(16384,32767,False)
+    time.sleep(1)
+    shot('dock')
+    pointer(16384,0,False)
+    time.sleep(1)
+    shot('panel')
+    pointer(16400,12000,False)
+    time.sleep(1)
     key('alt-f2',2)
     type_text('crab-settings')
     key('ret',6)
