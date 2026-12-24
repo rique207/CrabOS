@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Wine • Aplicação Windows
-Exec=crabos-wine %f
-MimeType=application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;
-Icon=wine
-NoDisplay=true

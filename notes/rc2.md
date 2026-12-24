@@ -1,1 +1,0 @@
-**Desktop preview only.** The installer preflight in this build cannot locate grub-install in the live user's PATH. Do not bypass the check. See [subsequent builds](https://github.com/rique207/CrabOS/releases).

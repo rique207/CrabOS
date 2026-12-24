@@ -1,4 +1,0 @@
-#!/bin/sh
-set -e
-case "$1" in bar) n=100;; dock) n=1;; *) exit 2;; esac
-xfconf-query -c xfce4-panel -p /panels/panel-1/length -s "$n"

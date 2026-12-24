@@ -1,1 +1,0 @@
-**Do not install RC1.** This early desktop preview lacks a required installer dependency. Installation could stop after modifying partitions. Use only in a disposable virtual machine with no disks attached. See the [releases page](https://github.com/rique207/CrabOS/releases) for subsequent builds.
