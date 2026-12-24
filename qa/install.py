@@ -77,6 +77,18 @@ try:
     shot('panel')
     pointer(16400,12000,False)
     time.sleep(1)
+    if mode=='bios':
+        # The close controls appear only while a card is hovered.
+        pointer(int((w-43)*32767/w),int(76*32767/h),False)
+        time.sleep(1)
+        shot('hover')
+        click(w-39,76)
+        shot('removed')
+        for widget,value in [('calendar','false'),('system','false'),('calendar','true'),('system','true')]:
+            key('alt-f2',1)
+            type_text('gsettings set org.crabos.desktop '+widget+' '+value)
+            key('ret',1)
+            shot(widget+'-'+value)
     key('alt-f2',2)
     type_text('crab-settings')
     key('ret',6)
