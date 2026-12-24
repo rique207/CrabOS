@@ -89,12 +89,12 @@ fn desktop_options(win:&ApplicationWindow) {
     let preview=gtk::Picture::for_filename("/usr/share/crabos/Night.png");
     preview.set_can_shrink(true);
     preview.set_height_request(108);
+    let thumb=preview.clone();
     let redraw=move |w:&gtk::DropDown|{
         let name=names.get(w.selected() as usize).unwrap_or(&"Night");
         let suffix=if w.selected()>1 {"-0"}else{""};
         preview.set_filename(Some(format!("/usr/share/crabos/{name}{suffix}.png")));
     };
-    let thumb=preview.clone();
     redraw(&wall);
     wall.connect_selected_notify(redraw);
     let animations=gtk::Switch::new();
