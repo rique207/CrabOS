@@ -36,6 +36,10 @@ jobs:
           github-token: ${{ github.token }}
           run-id: 51622726134
           name: calculator
+      - uses: actions/cache@v4
+        with:
+          path: cosmic/setup/target
+          key: setup-${{ hashFiles('cosmic/setup/Cargo.toml') }}
       - run: |
           sudo apt-get install -y --no-install-recommends libgtk-4-dev
           rustc --edition=2021 --test cosmic/crab.rs -o tests-crab
@@ -48,6 +52,7 @@ jobs:
           sudo chroot fs apt-get update -qq
           sudo chroot fs env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends xdg-utils
           sudo chroot fs apt-get clean
+          sudo find fs/var/lib/apt/lists -type f -delete
           sudo rm fs/etc/resolv.conf
           sudo ln -s /run/NetworkManager/resolv.conf fs/etc/resolv.conf
       - name: Wait for weather applet
@@ -62,7 +67,8 @@ jobs:
       - run: |
           bash cosmic/pack.sh
           sudo bash cosmic/image.sh
-          sha256sum CrabOS-COSMIC.deb >>SHA256SUMS
+          sha256sum CrabOS-COSMIC.deb | sudo tee -a SHA256SUMS
+          sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: image
