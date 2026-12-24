@@ -2,7 +2,7 @@ name: CrabOS 0.1.1 ISO
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/iso-011.yml']
+    paths: ['RELEASE.md']
   workflow_dispatch:
 permissions:
   contents: write
@@ -12,11 +12,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Obter fontes desta revisÃ£o
+      - name: Obter fontes desta revisão
         run: |
           curl -fLsS --retry 3 "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$GITHUB_SHA" -o source.tar.gz
           tar -xzf source.tar.gz --strip-components=1
+      - name: Atualizar notas da versão publicada
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release edit v0.1.1-alpha --repo "$GITHUB_REPOSITORY" --title "CrabOS 0.1.1 • x86-64" --notes-file RELEASE.md
       - name: Reconstruir e conferir a ISO
+        if: github.event_name == 'workflow_dispatch'
         run: |
           curl -fLsS --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.1.0-alpha/CrabOS-0.1-amd64.iso" -o base.iso
           curl -fLsS --retry 3 'https://deb.debian.org/debian/pool/main/s/syslinux/syslinux-common_6.04~git20190206.bf6db5b4+dfsg1-3.1_all.deb' -o sys.deb
@@ -24,8 +31,8 @@ jobs:
           dpkg-deb -x sys.deb sys
           python3 remaster.py base.iso sys/usr/lib/syslinux/modules/bios/ifcpu64.c32 CrabOS-0.1.1-amd64.iso
           sha256sum -c SHA256SUMS
-      - name: Publicar versÃ£o experimental
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Comparar com a imagem publicada
+        if: github.event_name == 'workflow_dispatch'
         run: |
-          gh release create v0.1.1-alpha CrabOS-0.1.1-amd64.iso SHA256SUMS --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "CrabOS 0.1.1 â€¢ x86-64" --notes-file RELEASE.md
+          curl -fLsS --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.1.1-alpha/CrabOS-0.1.1-amd64.iso" -o public.iso
+          cmp CrabOS-0.1.1-amd64.iso public.iso

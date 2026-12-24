@@ -1,34 +1,34 @@
-# CrabOS 0.1 Â· ediÃ§Ã£o experimental x86_64
+# CrabOS 0.1.1 · edição experimental x86_64
 
-O CrabOS Ã© uma personalizaÃ§Ã£o Debian 13 com Xfce. O Centro e o gerador do fundo sÃ£o escritos em Rust. O sistema usa o kernel Linux, GTK 3, Xorg, LightDM e o instalador Calamares. O ficheiro logo.webp Ã© o original fornecido pelo autor da marca.
+O CrabOS é uma personalização Debian 13 com Xfce. O Centro e o gerador do fundo são escritos em Rust. O sistema usa o kernel Linux, GTK 3, Xorg, LightDM e o instalador Calamares. O ficheiro logo.webp é o original fornecido pelo autor da marca.
 
 [Ajuda com i686, VirtualBox e QEMU](RELEASE.md)
 
 ## Experimentar
 
-Usa uma mÃ¡quina virtual isolada, sem acesso a discos fÃ­sicos, com 4 GB de memÃ³ria, 2 processadores virtuais e um disco virtual novo de 30 GB. Monta a ISO como unidade Ã³tica e escolhe **Experimentar ou instalar o CrabOS**. A sessÃ£o de teste nÃ£o Ã© persistente. O nome da conta temporÃ¡ria Ã© rust e a palavra-passe de sessÃ£o Ã© live. Esta conta tem privilÃ©gios de administraÃ§Ã£o na sessÃ£o de teste. NÃ£o a uses para dados pessoais.
+Usa uma máquina virtual isolada, sem acesso a discos físicos, com 4 GB de memória, 2 processadores virtuais e um disco virtual novo de 30 GB. Monta a ISO como unidade ótica e escolhe **Experimentar ou instalar o CrabOS**. A sessão de teste não é persistente. O nome da conta temporária é rust e a palavra-passe de sessão é live. Esta conta tem privilégios de administração na sessão de teste. Não a uses para dados pessoais.
 
-O instalador modifica o disco escolhido. Faz os primeiros testes exclusivamente com um disco virtual descartÃ¡vel. NÃ£o hÃ¡ assinatura para Secure Boot. NÃ£o se recomenda instalar em equipamento de produÃ§Ã£o.
+O instalador modifica o disco escolhido. Faz os primeiros testes exclusivamente com um disco virtual descartável. Não há assinatura para Secure Boot. Não se recomenda instalar em equipamento de produção.
 
 ## Centro CrabOS
 
-O menu abre o Centro. A pÃ¡gina Ambiente muda o comprimento da barra inferior do Xfce e dÃ¡ acesso aos temas. Energia utiliza power-profiles-daemon. Nem todos os equipamentos tÃªm modo de desempenho. AtualizaÃ§Ãµes altera o ficheiro /etc/apt/apt.conf.d/99crabos. O modo automÃ¡tico destina-se a correÃ§Ãµes de seguranÃ§a Debian, sem reinÃ­cios automÃ¡ticos. O modo manual usa o Synaptic. Na primeira utilizaÃ§Ã£o com rede, escolhe Recarregar para obter o Ã­ndice dos repositÃ³rios.
+O menu abre o Centro. A página Ambiente muda o comprimento da barra inferior do Xfce e dá acesso aos temas. Energia utiliza power-profiles-daemon. Nem todos os equipamentos têm modo de desempenho. Atualizações altera o ficheiro /etc/apt/apt.conf.d/99crabos. O modo automático destina-se a correções de segurança Debian, sem reinícios automáticos. O modo manual usa o Synaptic. Na primeira utilização com rede, escolhe Recarregar para obter o índice dos repositórios.
 
-A compatibilidade Windows utiliza Wine de 64 bits. NÃ£o estÃ¡ incluÃ­do Wine de 32 bits, nem hÃ¡ suporte Android nesta ediÃ§Ã£o. O catÃ¡logo Ã© o Synaptic. NÃ£o hÃ¡ loja unificada, traduÃ§Ã£o universal de executÃ¡veis nem garantia de funcionamento de jogos, anticheat, perifÃ©ricos ou drivers proprietÃ¡rios.
+A compatibilidade Windows utiliza Wine de 64 bits. Não está incluído Wine de 32 bits, nem há suporte Android nesta edição. O catálogo é o Synaptic. Não há loja unificada, tradução universal de executáveis nem garantia de funcionamento de jogos, anticheat, periféricos ou drivers proprietários.
 
-## Componentes prÃ³prios
+## Componentes próprios
 
-- centro.rs e style.css formam a aplicaÃ§Ã£o GTK. Para compilar em Debian com rustc e libgtk-3-dev instalados, usa `rustc -O centro.rs -o crabos -l gtk-3 -l gdk-3 -l gobject-2.0`.
-- wall.rs escreve um fundo PPM em stdout. O JPEG final estÃ¡ em overlay/usr/share/crabos.
-- overlay contÃ©m os ficheiros adicionados Ã  raiz do sistema. brand.py aplica alteraÃ§Ãµes especÃ­ficas aos pacotes da imagem de teste. Executa-o apenas dentro de uma Ã¡rvore de construÃ§Ã£o isolada, nunca na raiz do sistema em uso.
-- boot, squash e mkiso sÃ£o os passos de empacotamento usados neste ambiente. Dependem da Ã¡rvore Debian preparada e das ferramentas auxiliares. NÃ£o constituem um construtor autÃ³nomo.
-- A lista de pacotes indica as versÃµes integradas. Os direitos e licenÃ§as de terceiros constam de /usr/share/doc de cada pacote dentro da imagem. O firmware incluÃ­do pode estar sujeito a condiÃ§Ãµes prÃ³prias de redistribuiÃ§Ã£o.
+- centro.rs e style.css formam a aplicação GTK. Para compilar em Debian com rustc e libgtk-3-dev instalados, usa `rustc -O centro.rs -o crabos -l gtk-3 -l gdk-3 -l gobject-2.0`.
+- wall.rs escreve um fundo PPM em stdout. O JPEG final está em overlay/usr/share/crabos.
+- overlay contém os ficheiros adicionados à raiz do sistema. brand.py aplica alterações específicas aos pacotes da imagem de teste. Executa-o apenas dentro de uma árvore de construção isolada, nunca na raiz do sistema em uso.
+- boot, squash e mkiso são os passos de empacotamento usados neste ambiente. Dependem da árvore Debian preparada e das ferramentas auxiliares. Não constituem um construtor autónomo.
+- A lista de pacotes indica as versões integradas. Os direitos e licenças de terceiros constam de /usr/share/doc de cada pacote dentro da imagem. O firmware incluído pode estar sujeito a condições próprias de redistribuição.
 
-## InstalaÃ§Ã£o de teste
+## Instalação de teste
 
 1. Confirma a integridade com `sha256sum -c SHA256SUMS` na pasta da ISO.
-2. Arranca pela ISO e espera que o ambiente grÃ¡fico apareÃ§a. Abre **Instalar o CrabOS** no Centro.
-3. Confirma o idioma, o fuso horÃ¡rio e o teclado. Seleciona o disco virtual vazio. A opÃ§Ã£o de apagar o disco elimina todos os dados desse disco.
-4. Cria o utilizador e revÃª as alteraÃ§Ãµes antes de confirmar. Quando terminar, desliga a mÃ¡quina virtual, desmonta a ISO e arranca pelo disco virtual.
+2. Arranca pela ISO e espera que o ambiente gráfico apareça. Abre **Instalar o CrabOS** no Centro.
+3. Confirma o idioma, o fuso horário e o teclado. Seleciona o disco virtual vazio. A opção de apagar o disco elimina todos os dados desse disco.
+4. Cria o utilizador e revê as alterações antes de confirmar. Quando terminar, desliga a máquina virtual, desmonta a ISO e arranca pelo disco virtual.
 
-O instalador Ã© experimental. A instalaÃ§Ã£o completa e o arranque pelo disco instalado ainda precisam de validaÃ§Ã£o.
+O instalador é experimental. A instalação completa e o arranque pelo disco instalado ainda precisam de validação.
