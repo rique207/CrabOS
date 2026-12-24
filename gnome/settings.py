@@ -16,9 +16,9 @@ win.set_titlebar(bar)
 css = Gtk.CssProvider()
 css.load_from_data(b"""
 window.background, headerbar {background:rgba(42,43,47,0.94);color:#fff;}
-headerbar {border-bottom:1px solid #ffffff15;box-shadow:none;}
+headerbar {border-bottom:1px solid rgba(255,255,255,0.08);box-shadow:none;}
 button {background:transparent;color:#fafafa;border:none;box-shadow:none;text-shadow:none;border-radius:9px;padding:8px;}
-button:hover {background:#ffffff18;}
+button:hover {background:rgba(255,255,255,0.10);}
 button.suggested-action, switch:checked {background:#ce5711;color:white;}
 #card {background:rgba(18,19,23,0.55);border-radius:11px;padding:10px 15px;}
 #nav image {color:#ff994c;}
@@ -98,4 +98,5 @@ for title,key in [("Shake to find pointer","locate-pointer"),("Animations","enab
     ui.bind(key,toggle,"active",Gio.SettingsBindFlags.DEFAULT)
     row(title,toggle)
 win.show_all()
-Gtk.main()
+if "--check" not in __import__("sys").argv:
+    Gtk.main()

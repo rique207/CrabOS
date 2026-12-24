@@ -39,5 +39,7 @@ mkdir -p fs/etc/default/grub.d
 echo 'GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"' >fs/etc/default/grub.d/99-crab.cfg
 for cmd in grub-install calamares-install-debian unsquashfs gnome-shell; do chroot fs sh -c "command -v $cmd"; done
 chroot fs python3 -m py_compile /usr/local/bin/crab-settings
+# Construct the whole settings UI before compressing the image.
+xvfb-run -a -s '-screen 0 1280x800x24 -ac -nolisten tcp' env GSETTINGS_BACKEND=memory chroot fs /usr/local/bin/crab-settings --check
 test ! -e fs/usr/bin/xfce4-session
 test -e "$share/applications/firefox-esr.desktop"

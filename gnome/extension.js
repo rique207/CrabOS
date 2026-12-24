@@ -59,8 +59,8 @@ export default class Coast extends Extension {
         const now = GLib.get_monotonic_time();
         const inside = x>=m.x && x<m.x+m.width;
         const first = now<this.grace;
-        const top = !!(first || Main.overview.visible || Main.panel.menuManager.activeMenu ||
-            (inside && y>=m.y && y<=m.y+(this.top?this.panel.height+8:1)));
+        const top = !!(!Main.overview.visible && (first || Main.panel.menuManager.activeMenu ||
+            (inside && y>=m.y && y<=m.y+(this.top?this.panel.height+8:1))));
         if (top!==this.top && this.panel.height>0) {
             this.top=top;
             this.slide(this.panel,top,-this.panel.height);
