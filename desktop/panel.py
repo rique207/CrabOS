@@ -20,7 +20,7 @@ def save(node):
 panel=channel("xfce4-panel")
 prop(panel,"configver",2)
 bar=prop(prop(panel,"panels",[1]),"panel-1")
-for k,v in {"position":"p=10;x=640;y=1020","position-locked":True,"length":100.0,"size":50,"icon-size":32,"plugin-ids":[14]+list(range(1,14))}.items():
+for k,v in {"position":"p=10;x=640;y=1020","position-locked":True,"length":100.0,"size":48,"icon-size":28,"plugin-ids":[14]+list(range(1,14))}.items():
     prop(bar,k,v,"double" if k=="length" else None)
 plugins=prop(panel,"plugins")
 def plugin(n,kind,**opts):
@@ -37,7 +37,7 @@ for i,(icon,name,cmd) in enumerate([("grid","Start","crabos --start"),("search",
     plugin(i,"launcher",items=[file.name])
 plugin(9,"tasklist",show_labels=False,grouping=1,flat_buttons=True)
 plugin(10,"separator",expand=True,style=0)
-plugin(11,"systray",icon_size=18,square_icons=True)
+plugin(11,"systray",icon_size=20,square_icons=True)
 plugin(12,"pulseaudio")
 plugin(13,"clock",mode=2,digital_layout=3,digital_time_format="%H:%M",digital_date_format="%b %d")
 save(panel)

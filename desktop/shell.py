@@ -149,12 +149,23 @@ def display_menu():
     put(foot,item("off","Power","xfce4-session-logout","small"))
 
 def preferences():
+    titlebar=Gtk.HeaderBar()
+    titlebar.set_name("crabbar")
+    titlebar.set_show_close_button(False)
+    titlebar.set_custom_title(label("CrabOS   /   Settings","caption"))
+    titlebar.pack_start(image("grid",22))
+    controls=box(False,2)
+    for symbol,action,tip in [("−",window.iconify,"Minimize"),("×",window.destroy,"Close")]:
+        b=put(controls,button(Gtk.Label(label=symbol),action,"close" if tip=="Close" else "minimize"))
+        b.set_tooltip_text(tip)
+    titlebar.pack_end(controls)
+    window.set_titlebar(titlebar)
     root=box(False,0)
     window.add(root)
     rail=put(root,box(True,6))
     rail.set_name("rail")
     rail.set_border_width(15)
-    put(rail,label("Settings","title"))
+    put(rail,label("Workspace","section"))
     stack=put(root,Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE,transition_duration=120),True)
     stack.set_size_request(472,410)
     pages={}
@@ -197,7 +208,7 @@ def preferences():
     toggle=put(effects,Gtk.Switch())
     toggle.set_active(not (Path.home()/".config/crabos-opaque").exists())
     toggle.connect("notify::active",lambda sw,*_:run("crabos-effects "+("on" if sw.get_active() else "off"),True))
-    put(design,item("screen","Display and scaling","xfce4-display-settings"))
+    put(design,item("CrabArrow","Pointer style and shake","crabos --pointer"))
     cursor=page("CrabArrow","Pointer","Choose a pointer style")
     pref=Path.home()/".config/crabos-pointer"
     values=pref.read_text().split() if pref.exists() else ["0","1"]

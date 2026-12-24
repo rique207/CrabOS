@@ -9,7 +9,7 @@ cp desktop/art/*.jpg "$art/"
 convert desktop/art/atlas.png -crop 128x128 +repage /tmp/icon-%d.png
 i=0
 for name in grid files web settings store install screen power photo terminal notes calculator update off search trash; do
-  cp /tmp/icon-$i.png "$art/$name.png"
+  convert /tmp/icon-$i.png -channel A -level 18%,92% +channel -trim +repage -resize 104x104 -gravity center -background none -extent 128x128 "$art/$name.png"
   i=$((i+1))
 done
 for name in Halo Ember Cove; do

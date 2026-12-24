@@ -32,3 +32,11 @@
 #shell switch image {color:transparent;}
 
 #shell #picked { border:1px solid #ff984e;background:#41332c; }
+
+#shell #crabbar {background:#171920; border:0; border-bottom:1px solid #393a43; box-shadow:none; min-height:38px; padding:0 12px;border-radius:12px 12px 0 0;}
+#shell #crabbar #caption {font-weight:bold;letter-spacing:1px;color:#dddde6;}
+#shell #crabbar button { padding:0 4px; min-height:24px;min-width:24px;background:#282b34;border-radius:8px;font-size:17px;}
+#shell #crabbar #close {color:#ff994c;}
+#shell #crabbar #close:hover {background:#ec772b;color:#171820;}
+#shell #crabbar #minimize:hover {background:#43434b;}
+#shell #rail #section {margin:8px;}

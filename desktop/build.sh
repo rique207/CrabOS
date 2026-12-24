@@ -12,6 +12,13 @@ sudo cp sq.deb fs/tmp/squashfs-tools.deb
 sudo chroot fs dpkg --install /tmp/squashfs-tools.deb
 sudo unlink fs/tmp/squashfs-tools.deb
 sudo chroot fs sh -c 'unsquashfs -version; test -x /usr/bin/unsquashfs'
+curl -fLsS --retry 4 'https://deb.debian.org/debian/pool/main/c/cracklib2/cracklib-runtime_2.9.6-5.2+b1_amd64.deb' -o dictionary.deb
+echo 'cfafd7c436357dc8fc0b6c6701c8764cf36b8e2b239cd56b2f16a3d1207a53d6  dictionary.deb' | sha256sum -c -
+sudo cp dictionary.deb fs/tmp/dictionary.deb
+sudo chroot fs dpkg --install /tmp/dictionary.deb
+sudo unlink fs/tmp/dictionary.deb
+sudo chroot fs /usr/sbin/update-cracklib
+sudo test -s fs/var/cache/cracklib/cracklib_dict.pwd
 sudo chroot fs dpkg-query -W >iso/live/filesystem.packages
 sudo bash desktop/install.sh
 sudo mksquashfs fs new.squashfs -noappend -no-progress -comp zstd -Xcompression-level 5 -b 128K -processors 3
