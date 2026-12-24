@@ -1,0 +1,32 @@
+name: CrabOS COSMIC
+on:
+  push:
+    branches: [main]
+    paths: ['cosmic/**','.github/workflows/cosmic.yml']
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - run: |
+          curl -fsSL --retry 3 "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$GITHUB_SHA" | tar -xz --strip-components=1
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends debootstrap grub-efi-amd64-bin grub-common mtools syslinux-common squashfs-tools xorriso isolinux imagemagick
+      - uses: actions/cache@v4
+        id: base
+        with:
+          path: root.tar.zst
+          key: cosmic-${{ hashFiles('cosmic/base.sh','cosmic/repo.sh') }}
+      - if: steps.base.outputs.cache-hit != 'true'
+        run: |
+          sudo bash cosmic/base.sh
+          sudo tar -I 'zstd -3 -T0' -cf root.tar.zst fs
+          sudo chmod 644 root.tar.zst
+      - if: steps.base.outputs.cache-hit == 'true'
+        run: sudo tar -xf root.tar.zst
+      - run: |
+          sudo chroot fs dpkg-query -W cosmic-session cosmic-files cosmic-edit cosmic-store cosmic-term cosmic-monitor avroshot
+          sudo chroot fs sh -c 'command -v cosmic-settings; command -v start-cosmic'
+          ls fs/usr/share/cosmic/
