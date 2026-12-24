@@ -1,0 +1,41 @@
+name: COSMIC installation
+on:
+  push:
+    branches: [main]
+    paths: ['cosmic/test-install.py', '.github/workflows/test-cosmic.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        firmware: [uefi, bios]
+    timeout-minutes: 35
+    steps:
+      - run: |
+          curl -fsSL "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$GITHUB_SHA" | tar -xz --strip-components=1
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends tesseract-ocr python3-pil qemu-system-x86 qemu-utils ovmf
+      - name: Wait for the selected image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run watch 51624331404 --interval 15 --exit-status --repo "$GITHUB_REPOSITORY"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51624331404
+          name: image
+          path: candidate
+      - run: |
+          cd candidate
+          sha256sum -c SHA256SUMS
+          sudo /usr/bin/python3 ../cosmic/test-install.py ${{ matrix.firmware }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-${{ matrix.firmware }}
+          path: candidate/shots/*.jpg
+          retention-days: 2
