@@ -39,6 +39,7 @@ install -Dm755 desktop/crabos-install fs/usr/local/bin/crabos-install
 sed 's/^Icon=.*/Icon=drive-harddisk/' gnome/crab-install.desktop > "$share/applications/crab-install.desktop"
 rm -f "$share"/applications/calamares*.desktop fs/etc/xdg/autostart/calamares-desktop-icon.desktop
 cp -r calamares/. fs/etc/calamares/
+sed -i '/^  - displaymanager$/d' fs/etc/calamares/settings.conf
 sed -i '/lpadmin\|scanner\|bluetooth\|floppy/d' fs/etc/calamares/modules/users.conf
 sed -i 's@rm -f @rm -f /usr/share/applications/crab-install.desktop /usr/local/bin/crabos-install @' fs/etc/calamares/modules/shellprocess.conf
 brand=fs/etc/calamares/branding/debian

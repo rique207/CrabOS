@@ -1,0 +1,16 @@
+#!/bin/bash
+set -eu
+app=com.usebottles.bottles
+trap 'notify-send "Windows apps" "Bottles could not complete this action. Check the network and open Bottles to review setup."' ERR
+if [[ $1 == --setup ]]; then
+ notify-send "Windows apps" "Installing Bottles from Flathub"
+ flatpak install --user -y --noninteractive https://flathub.org/repo/appstream/com.usebottles.bottles.flatpakref
+ if [[ ! -d "$HOME/.var/app/$app/data/bottles/bottles/CrabOS" ]]; then
+   flatpak run --command=bottles-cli "$app" new --bottle-name CrabOS --environment application
+ fi
+ xdg-mime default org.crabos.Windows.desktop application/x-ms-dos-executable application/vnd.microsoft.portable-executable
+ notify-send "Windows apps" "Bottles is ready"
+ exit
+fi
+[[ $# == 1 && -f $1 && ${1,,} == *.exe && $(head -c 2 -- "$1") == MZ ]] || exit 1
+flatpak run --file-forwarding --command=bottles-cli "$app" run -b CrabOS -e @@ "$1" @@

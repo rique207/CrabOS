@@ -2,9 +2,10 @@ name: CrabOS COSMIC
 on:
   push:
     branches: [main]
-    paths: ['cosmic/**','.github/workflows/cosmic.yml']
+    paths: ['.github/workflows/cosmic.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
   image:
     runs-on: ubuntu-latest
@@ -30,13 +31,41 @@ jobs:
           sudo chroot fs dpkg-query -W cosmic-session cosmic-files cosmic-edit cosmic-store cosmic-term cosmic-monitor avroshot
           sudo chroot fs sh -c 'command -v cosmic-settings; command -v start-cosmic'
           ls fs/usr/share/cosmic/
-      - run: sudo bash cosmic/image.sh
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51622726134
+          name: calculator
+      - run: |
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev
+          rustc --edition=2021 --test cosmic/crab.rs -o tests-crab
+          ./tests-crab
+          rustc --edition=2021 -O cosmic/crab.rs -o crab
+          cargo build --manifest-path cosmic/setup/Cargo.toml --release
+          cp cosmic/setup/target/release/crab-setup .
+          sudo rm fs/etc/resolv.conf
+          sudo cp -L /etc/resolv.conf fs/etc/resolv.conf
+          sudo chroot fs apt-get update -qq
+          sudo chroot fs env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends xdg-utils
+          sudo chroot fs apt-get clean
+          sudo rm fs/etc/resolv.conf
+          sudo ln -s /run/NetworkManager/resolv.conf fs/etc/resolv.conf
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51623867814
+          name: weather
+      - run: |
+          bash cosmic/pack.sh
+          sudo bash cosmic/image.sh
+          sha256sum CrabOS-COSMIC.deb >>SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: image
           compression-level: 0
           retention-days: 3
           path: |
+            CrabOS-COSMIC.deb
             CrabOS-2.0-amd64.iso
             SHA256SUMS
       - run: sudo /usr/bin/python3 cosmic/boot.py uefi

@@ -1,0 +1,30 @@
+power system-shutdown-symbolic
+volume audio-volume-high-symbolic
+volume-2 audio-volume-medium-symbolic audio-volume-low-symbolic
+volume-3 audio-volume-muted-symbolic
+wifi network-wireless-symbolic network-wireless-connected-symbolic network-wireless-signal-excellent-symbolic
+wifi-2 network-wireless-signal-good-symbolic network-wireless-signal-ok-symbolic
+wifi-1 network-wireless-signal-weak-symbolic
+wifi-off network-wireless-disconnected-symbolic network-wireless-signal-none-symbolic
+bluetooth bluetooth-active-symbolic bluetooth-symbolic
+bluetooth-off bluetooth-disabled-symbolic
+device-desktop network-wired-symbolic
+bell notification-symbolic
+bell-ringing notification-new-symbolic
+bell-off notification-disabled-symbolic
+lock system-lock-screen-symbolic
+search system-search-symbolic
+x window-close-symbolic
+minus window-minimize-symbolic
+square window-maximize-symbolic
+download crab-download
+brand-windows crab-windows
+photo crab-photo
+palette crab-art
+settings crab-settings
+arrow-right crab-next
+user-circle crab-user
+device-laptop crab-laptop
+sun crab-sun
+moon crab-moon
+refresh crab-refresh
