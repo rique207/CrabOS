@@ -1,6 +1,7 @@
 [org.gnome.desktop.interface]
 color-scheme='prefer-dark'
 accent-color='orange'
+icon-theme='CoastLocal'
 cursor-theme='CrabArrow'
 enable-animations=true
 locate-pointer=true

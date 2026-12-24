@@ -1,0 +1,14 @@
+[Unit]
+Description=Import verified CrabOS guest icons
+ConditionVirtualization=vm
+After=systemd-modules-load.service
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStartPre=-/sbin/modprobe qemu_fw_cfg
+ExecCondition=/usr/bin/test -e /sys/firmware/qemu_fw_cfg/by_name/opt/coast/coast-files/raw
+ExecStart=/usr/local/bin/coast-icons --guest
+
+[Install]
+WantedBy=graphical.target

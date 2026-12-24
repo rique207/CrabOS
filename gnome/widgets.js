@@ -1,3 +1,4 @@
+import Gio from 'gi://Gio';
 import St from 'gi://St';
 import GLib from 'gi://GLib';
 import Clutter from 'gi://Clutter';
@@ -17,6 +18,7 @@ function label(text,style_class='') {
 
 export class Dashboard {
     constructor() {
+        this.prefs=new Gio.Settings({schema_id:'org.crabos.desktop'});
         this.actor=box('widgets',true);
         Main.layoutManager._backgroundGroup.add_child(this.actor);
         this.calendar=box('coast-card',true);
@@ -31,12 +33,19 @@ export class Dashboard {
             b.connect('clicked',()=>{this.offset+=delta;this.render();});
             heading.add_child(b);
         }
+        this.removal(this.calendar,heading,'calendar');
         this.calendar.add_child(heading);
         this.grid=box('days',true);
         this.calendar.add_child(this.grid);
         this.render();
         const stats=box('coast-card',true);
-        stats.add_child(label('System','stat-title'));
+        this.stats=stats;
+        const top=box('month');
+        const title=label('System');
+        title.x_expand=true;
+        top.add_child(title);
+        this.removal(stats,top,'system');
+        stats.add_child(top);
         this.line=new St.DrawingArea({style_class:'coast-line'});
         this.samples=Array(32).fill(0);
         this.line.connect('repaint',area=>{
@@ -64,22 +73,37 @@ export class Dashboard {
             return value;
         });
         this.actor.add_child(stats);
+        this.watch=this.prefs.connect('changed',()=>this.place());
         this.place();
-        this.update();
-        this.timer=GLib.timeout_add_seconds(GLib.PRIORITY_LOW,3,()=>this.update());
+    }
+    removal(card,heading,key){
+        card.reactive=true;
+        card.track_hover=true;
+        const remove=new St.Button({label:'×',style_class:'month-button dismiss',accessible_name:'Remove '+key+' widget',opacity:0});
+        card.connect('notify::hover',()=>remove.ease({opacity:card.hover?255:0,duration:130}));
+        remove.connect('clicked',()=>this.prefs.set_boolean(key,false));
+        heading.add_child(remove);
     }
     place(){
         const m=Main.layoutManager.primaryMonitor;
         if(!m)return;
-        this.actor.visible=m.width>=1100 && m.height>=640;
         const scale=St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        this.calendar.visible=this.prefs.get_boolean('calendar');
+        this.stats.visible=this.prefs.get_boolean('system');
+        this.actor.visible=m.width/scale>=760 && m.height/scale>=540 && (this.calendar.visible || this.stats.visible);
+        if(this.timer)GLib.Source.remove(this.timer);
+        this.timer=0;
+        if(this.actor.visible){
+            this.update();
+            this.timer=GLib.timeout_add_seconds(GLib.PRIORITY_LOW,this.stats.visible?3:60,()=>this.update());
+        }
         this.actor.set_position(m.x+m.width-212*scale,m.y+54*scale);
     }
     render(){
         const now=new Date();
         this.date=now.toDateString();
         const first=new Date(now.getFullYear(),now.getMonth()+this.offset,1);
-        this.title.text=this.offset?first.toLocaleDateString(undefined,{month:'short',year:'numeric'}):'Calendar';
+        this.title.text=this.offset?first.toLocaleDateString(undefined,{month:'short',year:'2-digit'}):'Calendar';
         this.grid.destroy_all_children();
         const last=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
         for(let week=-1; week*7<first.getDay()+last;week++){
@@ -94,7 +118,7 @@ export class Dashboard {
     }
     update(){
         if(this.date!==new Date().toDateString()){this.offset=0;this.render();}
-        if(!this.actor.visible)return GLib.SOURCE_CONTINUE;
+        if(!this.actor.visible || !this.stats.visible)return GLib.SOURCE_CONTINUE;
         try{
             const numbers=read('/proc/stat').split('\n')[0].trim().split(/\s+/).slice(1,9).map(Number);
             const total=numbers.reduce((a,b)=>a+b,0), idle=numbers[3]+numbers[4];
@@ -113,5 +137,5 @@ export class Dashboard {
         }catch{this.values.forEach(v=>v.text='—');}
         return GLib.SOURCE_CONTINUE;
     }
-    destroy(){GLib.Source.remove(this.timer);this.actor.destroy();}
+    destroy(){this.prefs.disconnect(this.watch);if(this.timer)GLib.Source.remove(this.timer);this.actor.destroy();}
 }

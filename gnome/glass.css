@@ -38,3 +38,6 @@ window.settings {background:linear-gradient(130deg,rgba(49,48,54,.76),rgba(30,31
 window.spot {background:rgba(38,39,47,.87);}
 .spot entry image {color:#eeeeef;}
 .spot entry placeholder {color:#c6c6cc;}
+.options {padding:20px;}
+.options button:not(.current) {background-color:rgba(255,255,255,.09);}
+.options link {color:#ff994c;}

@@ -1,0 +1,6 @@
+<schemalist>
+  <schema id="org.crabos.desktop" path="/org/crabos/desktop/">
+    <key name="calendar" type="b"><default>true</default><summary>Show calendar widget</summary></key>
+    <key name="system" type="b"><default>true</default><summary>Show system widget</summary></key>
+  </schema>
+</schemalist>

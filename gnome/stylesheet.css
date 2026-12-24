@@ -9,7 +9,7 @@
 .widgets {spacing:15px;width:195px;}
 .coast-card {padding:12px;border-radius:19px;}
 .month,.stat-title {font-size:15px;font-weight:500;spacing:4px;padding-bottom:7px;}
-.month-button {border-radius:9px;background-color:rgba(255,255,255,.09);width:22px;height:21px;}
+.month-button {border-radius:9px;background-color:rgba(255,255,255,.09);width:20px;height:20px;}
 .month-button:hover {background-color:#f87508;}
 .day {width:24px;height:21px;text-align:center;font-size:12px;}
 .today {background-color:#fa7200;color:white;border-radius:11px;}
@@ -19,3 +19,6 @@
 .coast-line {height:38px;}
 .coast-dot {margin-top:7px;width:6px;height:6px;background-color:white;border-radius:3px;}
 .coast-dot.focused {width:35px;height:5px;background-color:#ff7900;}
+.month-button.dismiss:hover {background-color:#db4d23;}
+.month StLabel {padding-top:1px;}
+.day {padding-top:1px;}

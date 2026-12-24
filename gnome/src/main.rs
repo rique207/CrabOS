@@ -13,7 +13,10 @@ fn label(text:&str)->Label {
     l
 }
 fn launch(bin:&str,args:&[&str]){
-    if let Err(e)=Command::new(bin).args(args).spawn(){eprintln!("{bin}: {e}")}
+    match Command::new(bin).args(args).spawn(){
+        Ok(mut child)=>{std::thread::spawn(move ||{let _=child.wait();});},
+        Err(e)=>eprintln!("{bin}: {e}"),
+    }
 }
 fn toggle(value:bool, change:impl Fn(bool)+'static)->gtk::Switch {
     let s=gtk::Switch::new();
@@ -31,10 +34,67 @@ fn card(parent:&Row,title:&str,image:&str,control:&impl IsA<gtk::Widget>){
     r.append(control);
     parent.append(&r);
 }
+fn desktop_options(win:&ApplicationWindow) {
+    let dialog=gtk::Window::builder().transient_for(win).modal(true)
+        .title("Desktop").default_width(430).resizable(false).build();
+    dialog.add_css_class("settings");
+    let col=Row::new(Vertical,8);
+    col.add_css_class("options");
+    let widgets=gio::Settings::new("org.crabos.desktop");
+    for (name,key,img) in [("Calendar","calendar","x-office-calendar-symbolic"),("System monitor","system","utilities-system-monitor-symbolic")]{
+        let control=gtk::Switch::new();
+        widgets.bind(key,&control,"active").build();
+        card(&col,name,img,&control);
+    }
+    let note=label("Optional icons for folders and third-party apps");
+    note.set_margin_top(12);
+    col.append(&note);
+    let links=Row::new(Horizontal,6);
+    links.append(&gtk::LinkButton::with_label("https://macosicons.com/","macOSicons"));
+    links.append(&gtk::LinkButton::with_label("https://github.com/sameerasw/mac-icons","sameerasw"));
+    col.append(&links);
+    let actions=Row::new(Horizontal,6);
+    let get=Button::with_label("Download & apply");
+    get.add_css_class("current");
+    let reset=Button::with_label("Use CrabOS icons");
+    let status=label("");
+    status.set_wrap(true);
+    let msg=status.clone();
+    reset.connect_clicked(move |_|{
+        let ui=gio::Settings::new("org.gnome.desktop.interface");
+        if ui.set_string("icon-theme","Adwaita").is_ok(){msg.set_text("CrabOS icons restored.");}
+    });
+    let text=status.clone();
+    let reset_ref=reset.clone();
+    get.connect_clicked(move |b|{
+        text.set_text("Downloading and verifying…");
+        b.set_sensitive(false);
+        reset_ref.set_sensitive(false);
+        let b=b.clone();
+        let other=reset_ref.clone();
+        let message=text.clone();
+        glib::MainContext::default().spawn_local(async move{
+            let ok=match gio::Subprocess::new(&[std::ffi::OsStr::new("/usr/local/bin/coast-icons")],gio::SubprocessFlags::NONE){
+                Ok(p)=>p.wait_check_future().await.is_ok(),
+                Err(_)=>false,
+            };
+            message.set_text(if ok{"Icon pack applied."}else{"Download failed. Check your connection."});
+            b.set_sensitive(true);
+            other.set_sensitive(true);
+        });
+    });
+    actions.append(&get);
+    actions.append(&reset);
+    col.append(&actions);
+    col.append(&status);
+    dialog.set_child(Some(&col));
+    dialog.present();
+}
+
 fn settings(win:&ApplicationWindow) {
     let prefs=gio::Settings::new("org.gnome.desktop.interface");
     let root=Row::new(Horizontal,0);
-    let nav=Row::new(Vertical,4);
+    let nav=Row::new(Vertical,3);
     nav.add_css_class("rail");
     nav.set_width_request(214);
     let filter=gtk::Entry::new();
@@ -45,7 +105,7 @@ fn settings(win:&ApplicationWindow) {
     nav.append(&filter);
     for (name,img,panel) in [
         ("System","computer","system"),("Display","video-display","display"),
-        ("Personalization","applications-graphics",""),("Network","network-wireless","network"),
+        ("Personalization","applications-graphics",""),("Desktop","user-desktop","widgets"),("Network","network-wireless","network"),
         ("Bluetooth","bluetooth","bluetooth"),("Accounts","avatar-default","user-accounts"),
         ("Applications","view-grid","applications"),("Keyboard","input-keyboard","keyboard"),
         ("System Update","view-refresh","updates"),("All Settings","preferences-system","all")] {
@@ -56,7 +116,9 @@ fn settings(win:&ApplicationWindow) {
         b.set_child(Some(&row));
         if panel.is_empty(){b.add_css_class("current");}
         let entry=filter.downgrade();
+        let parent=win.downgrade();
         b.connect_clicked(move |_| match panel {
+            "widgets"=>if let Some(window)=parent.upgrade(){desktop_options(&window)},
             ""=>if let Some(e)=entry.upgrade(){e.set_text("")},
             "updates"=>launch("gnome-software",&["--mode=updates"]),
             "all"=>launch("gnome-control-center",&[]),

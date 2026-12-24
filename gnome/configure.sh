@@ -8,21 +8,21 @@ mkdir -p "$ext" "$art" fs/etc/calamares fs/etc/skel/.config/gtk-4.0
 cp gnome/Night.png overlay/usr/share/crabos/crabos.png "$art/"
 convert "$art/Night.png" -thumbnail 70x38! "$art/thumb.png"
 mkdir -p "$share/icons/hicolor/128x128/apps"
-names=(crab files software settings editor console)
+names=(crab software settings editor console install)
 for i in {0..5}; do
-  x=$((52+494*(i%3)))
-  y=$((48+488*(i/3)))
-  convert gnome/Icons.png -crop "446x446+$x+$y" +repage -resize 128x128 \
-    \( -size 128x128 xc:none -fill white -draw 'roundrectangle 0,0 127,127 30,30' \) \
+  x=$((61+493*(i%3)))
+  y=$((59+482*(i/3)))
+  convert gnome/Icons.png -crop "426x426+$x+$y" +repage -resize 128x128 \
+    \( -size 128x128 xc:none -fill white -draw 'roundrectangle 0,0 127,127 32,32' \) \
     -compose CopyOpacity -composite "$share/icons/hicolor/128x128/apps/coast-${names[$i]}.png"
 done
+cp "$share/icons/hicolor/128x128/apps/coast-crab.png" "$art/crabos.png"
+# Local or downloaded folder packs override the fallback through the icon theme.
+convert gnome/Folder.png -trim +repage -resize 126x126 -background none -gravity center -extent 128x128 "$share/icons/hicolor/128x128/apps/coast-files.png"
 for pair in org.gnome.Nautilus:files org.gnome.Software:software org.gnome.Console:console org.gnome.TextEditor:editor; do
   sed -i "s/^Icon=.*/Icon=coast-${pair#*:}/" "$share/applications/${pair%:*}.desktop"
 done
-convert "$art/Night.png" -resize '128x128^' -gravity center -extent 128x128 \
-  -fill white -draw 'roundrectangle 28,84 100,98 6,6 polygon 57,27 71,27 71,57 87,57 64,79 41,57 57,57' \
-  \( -size 128x128 xc:none -fill white -draw 'roundrectangle 0,0 127,127 30,30' \) \
-  -compose CopyOpacity -composite "$share/icons/hicolor/128x128/apps/coast-install.png"
+bash gnome/pack.sh
 chroot fs gtk-update-icon-cache -f /usr/share/icons/hicolor
 gnome/target/release/cursors
 cp gnome/{extension.js,widgets.js,metadata.json,stylesheet.css} "$ext/"
