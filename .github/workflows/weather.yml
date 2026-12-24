@@ -1,0 +1,26 @@
+name: COSMIC weather
+on:
+  push:
+    paths: ['.github/workflows/weather.yml']
+permissions:
+  contents: read
+jobs:
+  weather:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libxkbcommon-dev libwayland-dev libgl-dev libinput-dev libudev-dev libfontconfig-dev libdbus-1-dev libseat-dev libpipewire-0.3-dev libpulse-dev libclang-dev libssl-dev
+          curl -fsSL https://codeload.github.com/cosmic-ext-orbit/cosmic-ext-applet-weather/tar.gz/32e41cbcf86b9df2a81365eddbfe2c828afccabe | tar -xz --strip-components=1
+          CARGO_PROFILE_RELEASE_OPT_LEVEL=1 CARGO_PROFILE_RELEASE_STRIP=true cargo build --release -j3
+          id=io.github.cosmic_utils.weather-applet
+          install -Dm755 target/release/cosmic-ext-applet-weather pkg/usr/bin/cosmic-ext-applet-weather
+          install -Dm644 data/$id.desktop pkg/usr/share/applications/$id.desktop
+          install -Dm644 data/$id-symbolic.svg pkg/usr/share/icons/hicolor/scalable/apps/$id-symbolic.svg
+          mkdir -p pkg/usr/share/doc/cosmic-ext-applet-weather
+          cp LICENSE* pkg/usr/share/doc/cosmic-ext-applet-weather/
+          tar -czf weather.tar.gz -C pkg usr
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weather
+          path: weather.tar.gz
