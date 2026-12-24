@@ -22,11 +22,11 @@ jobs:
       - name: Wait for the selected image
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run watch 51567990224 --interval 15 --exit-status --repo "$GITHUB_REPOSITORY"
+        run: gh run watch 51570231637 --interval 15 --exit-status --repo "$GITHUB_REPOSITORY"
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 51567990224
+          run-id: 51570231637
           name: image
           path: candidate
       - run: |
