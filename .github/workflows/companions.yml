@@ -1,0 +1,36 @@
+name: COSMIC companion builds
+on:
+  push:
+    paths: ['.github/workflows/companions.yml','cosmic/artcraft.lock']
+permissions:
+  contents: read
+jobs:
+  calculator:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libxkbcommon-dev libwayland-dev libgl-dev libinput-dev libudev-dev libfontconfig-dev libdbus-1-dev libseat-dev libpipewire-0.3-dev libpulse-dev libclang-dev
+          curl -fsSL https://codeload.github.com/cosmic-utils/calculator/tar.gz/dad043203b6c54c8c4aeb40c71de92378d8cf387 | tar -xz --strip-components=1
+          cargo build --locked --release -j3
+          mkdir -p pkg/usr/{bin,share/applications,share/icons,share/doc/cosmic-ext-calculator}
+          cp target/release/cosmic-ext-calculator pkg/usr/bin/
+          cp res/app.desktop pkg/usr/share/applications/dev.edfloreshz.Calculator.desktop
+          cp -r res/icons/hicolor pkg/usr/share/icons/
+          cp LICENSE* pkg/usr/share/doc/cosmic-ext-calculator/
+          tar -czf calculator.tar.gz -C pkg usr
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calculator
+          path: calculator.tar.gz
+  creative:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/cosmic/artcraft.lock" -o apps
+          while read -r name size hash url; do
+            curl -fsSL --retry 2 "$url" -o app.deb
+            echo "$hash  app.deb" | sha256sum -c -
+            dpkg-deb -f app.deb Package Version Depends Installed-Size
+            dpkg-deb -c app.deb | grep -Ei 'license|copyright|desktop$' | tail -6
+          done <apps
