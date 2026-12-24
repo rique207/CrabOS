@@ -1,0 +1,35 @@
+name: Publish COSMIC preview
+on:
+  push:
+    paths: ['.github/workflows/publish-cosmic.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: github.repository == 'rique207/CrabOS' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51626744376
+          name: image
+      - run: |
+          set -euo pipefail
+          test "$(gh run view 51626744376 --json conclusion --jq .conclusion)" = success
+          sha256sum -c SHA256SUMS
+          for script in upgrade.sh repo.sh install.sh; do
+            curl -fsSL "https://raw.githubusercontent.com/$GH_REPO/$GITHUB_SHA/cosmic/$script" -o "$script"
+          done
+          curl -fsSL "https://raw.githubusercontent.com/$GH_REPO/$GITHUB_SHA/docs/cosmic-preview.md" -o release.md
+          sha256sum CrabOS-COSMIC.deb repo.sh install.sh > upgrade.sha256
+          zip CrabOS-Upgrade.zip CrabOS-COSMIC.deb repo.sh install.sh upgrade.sh upgrade.sha256
+          sha256sum CrabOS-Upgrade.zip >> SHA256SUMS
+          gh release create v2.0.0-preview1 --prerelease --target "$GITHUB_SHA" --title "CrabOS 2.0 · COSMIC Preview 1" --notes-file release.md CrabOS-2.0-amd64.iso SHA256SUMS CrabOS-Upgrade.zip CrabOS-COSMIC.deb
+          gh release download v2.0.0-preview1 --dir verify
+          cmp SHA256SUMS verify/SHA256SUMS
+          (cd verify && sha256sum -c SHA256SUMS)
