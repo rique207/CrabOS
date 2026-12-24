@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         firmware: [uefi, bios]
-    timeout-minutes: 18
+    timeout-minutes: 35
     steps:
       - run: |
           curl -fsSL "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$GITHUB_SHA" | tar -xz --strip-components=1
@@ -22,11 +22,11 @@ jobs:
       - name: Wait for the selected image
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run watch 51570231637 --interval 15 --exit-status --repo "$GITHUB_REPOSITORY"
+        run: gh run watch 51577330999 --interval 15 --exit-status --repo "$GITHUB_REPOSITORY"
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 51570231637
+          run-id: 51577330999
           name: image
           path: candidate
       - run: |

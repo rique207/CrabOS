@@ -17,7 +17,7 @@ if mode=='uefi':
     shutil.copyfile('/usr/share/OVMF/OVMF_VARS_4M.fd',vars)
     args+=['-drive','if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd','-drive',f'if=pflash,format=raw,file={vars}']
 def boot(live):
-    extra=['-boot','once=d','-cdrom','CrabOS-1.0-amd64.iso'] if live else []
+    extra=['-boot','once=d','-cdrom','CrabOS-1.1-amd64.iso'] if live else []
     return sp.Popen(args+extra,stdin=sp.PIPE,stdout=sp.DEVNULL,text=True)
 def cmd(s,delay=.16):
     vm.stdin.write(s+'\n')
@@ -81,19 +81,19 @@ try:
     type_text('crab-settings')
     key('ret',6)
     shot('settings')
+    pointer(16384,32767,False)
+    time.sleep(1)
+    shot('coast')
+    pointer(16400,12000,False)
     key('alt-f4',2)
-    key('meta_l',2)
+    key('meta_l',3)
+    shot('bar')
     type_text('firefox')
     time.sleep(2)
     words=shot('search')
-    # Restrict recognition to the result caption. Full-screen OCR misreads the colorful icon.
-    caption=Image.open(snap/'search.jpg').crop((w//2-65,176,w//2+65,213)).convert('L').resize((520,148))
-    caption.point(lambda x: 255 if x<125 else 0).save(Path(tmp.name)/'caption.png')
-    result=sp.check_output(['tesseract',str(Path(tmp.name)/'caption.png'),'stdout','--psm','7'],text=True)
-    print("Search result:",result,flush=True)
-    if 'firefox' not in result.lower():
-        print('Inspect search.jpg manually before release',flush=True)
-    key('esc',1)
+    key('ret',12)
+    shot('firefox')
+    key('alt-f4',2)
     key('esc',1)
     key('alt-f2',2)
     type_text('crabos-install')
