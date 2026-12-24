@@ -1,0 +1,25 @@
+name: Build Rust setup
+on:
+  push:
+    paths: ['cosmic/setup/**','cosmic/crab.rs','.github/workflows/setup.yml']
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsSL "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$GITHUB_SHA" | tar -xz --strip-components=1
+          rustc --edition=2021 --test cosmic/crab.rs -o tests-crab
+          ./tests-crab
+          rustc --edition=2021 -O cosmic/crab.rs -o crab
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev
+          cargo build --manifest-path cosmic/setup/Cargo.toml --release
+          cp cosmic/setup/target/release/crab-setup .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: setup
+          path: |
+            crab
+            crab-setup

@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C DEBIAN_FRONTEND=noninteractive
+[[ $EUID == 0 && $# == 0 && ! -f /run/live/medium/live/filesystem.squashfs ]]
+exec 9>/run/crab-artcraft.lock
+flock -n 9
+dir=/var/cache/crab-artcraft
+install -d -m755 "$dir"
+cd "$dir"
+packages=()
+while read -r name size hash url; do
+ [[ $name =~ ^[a-z-]+$ && $hash =~ ^[a-f0-9]{64}$ && $url == https://github.com/storytold/"$name"/releases/download/* ]]
+ file="$name.deb"
+ if ! echo "$hash  $file" | sha256sum --status -c -; then
+   curl -fLsS --max-filesize "$size" --connect-timeout 20 --retry 3 --proto '=https' --proto-redir '=https' "$url" -o "$file.part"
+   echo "$hash  $file.part" | sha256sum -c -
+   mv "$file.part" "$file"
+ fi
+ packages+=("./$file")
+done </usr/share/crabos/artcraft.lock
+[[ ${#packages[@]} == 19 ]]
+apt-get -o APT::Update::Error-Mode=any update
+apt-get -y --no-remove install "${packages[@]}"
+rm -f -- "${packages[@]}"

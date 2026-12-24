@@ -1,0 +1,2 @@
+2.0.0
+COSMIC desktop preview for amd64. New taskbar, AvroShot and optional update notices.
