@@ -24,6 +24,9 @@ printf 'LANG=en_US.UTF-8\n' >fs/etc/default/locale
 printf 'XKBMODEL="pc105"\nXKBLAYOUT="us"\nXKBVARIANT=""\nXKBOPTIONS=""\n' >fs/etc/default/keyboard
 sed -i -E 's/^# *(en_US.UTF-8 UTF-8|pt_PT.UTF-8 UTF-8|pt_BR.UTF-8 UTF-8)$/\1/' fs/etc/locale.gen
 chroot fs locale-gen
+# Let GNOME pick up the system layout selected by Calamares on first login.
+sed -i '/^  - "update-grub"/i\  - "sed -i /\\x5esources=/d /usr/share/glib-2.0/schemas/99_crab.gschema.override"\n  - "glib-compile-schemas /usr/share/glib-2.0/schemas"' fs/etc/calamares/modules/shellprocess.conf
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="CrabOS 1.0"/;s/^NAME=.*/NAME="CrabOS"/' "fs/usr/lib/os-release"
 cp gnome/99_crab.gschema.override "$share/glib-2.0/schemas/"
 chroot fs glib-compile-schemas --strict /usr/share/glib-2.0/schemas
 cp gnome/gtk.css fs/etc/skel/.config/gtk-4.0/
