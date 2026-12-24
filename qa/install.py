@@ -83,10 +83,10 @@ try:
     shot('settings')
     key('alt-f4',2)
     key('meta_l',2)
-    type_text('cheese')
+    type_text('firefox')
     time.sleep(2)
     words=shot('search')
-    assert any("cheese" in t.lower() for t,_,_ in words), "Check Super search and E key"
+    assert any("firefox" in t.lower() for t,_,_ in words), "Check Super search and E key"
     key('esc',1)
     key('esc',1)
     key('alt-f2',2)
