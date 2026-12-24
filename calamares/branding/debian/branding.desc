@@ -3,16 +3,16 @@ componentName:   debian
 welcomeStyleCalamares: true
 welcomeExpandingLogo: true
 windowExpanding: normal
-windowSize: 870px,590px
+windowSize: 860px,580px
 windowPlacement: center
 
 strings:
     productName:         CrabOS
     shortProductName:    CrabOS
-    version:             "0.1"
-    shortVersion:        "0.1"
-    versionedName:       CrabOS 0.1
-    shortVersionedName:  CrabOS 0.1
+    version:             "0.2"
+    shortVersion:        "0.2"
+    versionedName:       CrabOS 0.2
+    shortVersionedName:  CrabOS 0.2
     bootloaderEntryName: CrabOS
     productUrl:          https://debian.org
     supportUrl:          https://www.debian.org/support
@@ -31,9 +31,9 @@ images:
 slideshow:               "show.qml"
 
 style:
-   SidebarBackground:    "#272425"
+   SidebarBackground:    "#1B1E26"
    SidebarText:          "#FFFFFF"
    SidebarTextCurrent:   "#fbfbfb"
-   SidebarBackgroundCurrent: "#AD430F"
+   SidebarBackgroundCurrent: "#B8460F"
 
 slideshowAPI: 2

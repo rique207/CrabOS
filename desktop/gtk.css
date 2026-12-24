@@ -1,0 +1,10 @@
+@define-color theme_selected_bg_color #be5018;
+@define-color theme_selected_fg_color #ffffff;
+.xfce4-panel, .xfce4-panel.background { background:#191c23; color:#fff; border-top:1px solid #41434b; }
+.xfce4-panel button { border-radius:9px; margin:4px 2px; padding:2px; border:0; background:transparent; }
+.xfce4-panel button:hover { background:#393e49; }
+.xfce4-panel button:checked { background:#373940;box-shadow:inset 0 -3px #ff8a37; }
+progressbar progress, scale highlight, switch:checked { background:#f47d30; border-color:#de621a; }
+selection, treeview.view:selected, iconview.view:selected {background-color:#b84b14;color:white;}
+button.suggested-action {background:#f98b3e;color:#221910;border-radius:7px;}
+entry:focus {border-color:#ff8b38;}

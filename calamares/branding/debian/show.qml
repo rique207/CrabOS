@@ -40,8 +40,8 @@ Presentation
         Text {
             anchors.horizontalCenter: background1.horizontalCenter
             anchors.top: background1.bottom
-            text: qsTr("A instalar o CrabOS<br/>"+
-                  "Mantém o computador ligado até a instalação terminar.")
+            text: qsTr("Installing CrabOS<br/>"+
+                  "Keep your computer connected to power.")
             wrapMode: Text.WordWrap
             width: 400
             horizontalAlignment: Text.Center

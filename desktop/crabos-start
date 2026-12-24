@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+wall=Ember
+if [ -f "$HOME/.config/crabos-wall" ] && grep -qx Cove "$HOME/.config/crabos-wall"; then wall=Cove; fi
+# xfdesktop creates per-monitor keys asynchronously at the first login.
+for delay in 0 1 1 2 3 5 8; do
+ sleep "$delay"
+ keys=$(xfconf-query -c xfce4-desktop -l | grep '/last-image$' || :)
+ if [ -n "$keys" ]; then
+  printf '%s\n' "$keys" | while read -r key; do
+    xfconf-query -c xfce4-desktop -p "$key" -s "/usr/share/crabos/$wall.jpg"
+  done
+  break
+ fi
+done

@@ -1,0 +1,16 @@
+#shell {background:#20232b; color:#f6f7fa; border:1px solid #444751; font: 11pt Cantarell;}
+#shell #rail {background:#191c23; padding:10px;}
+#shell #title {font-size:21px;font-weight:800;margin:6px 0;}
+#shell #section {font-weight:bold;font-size:16px;}
+#shell #muted {font-size:13px;color:#b5bcc9;margin-bottom:7px;}
+#shell #caption {font-size:13px;}
+#shell button {border:1px solid transparent;box-shadow:none;background:transparent;color:#f8f8fb;border-radius:10px;padding:8px 11px;text-shadow:none;}
+#shell #small {padding:5px 10px;background:#383c46;}
+#shell #row {background:#2c303a;border-color:#393d47;padding:10px 14px;}
+#shell #tile {padding:10px 6px;}
+#shell button:hover, #shell #tile:hover,#shell #row:hover,#shell #small:hover {background:#414551;}
+#shell #nav:focus {background:#393638;border-left:3px solid #ff913d;}
+#shell #primary {background:linear-gradient(#ffab58,#ff812e);color:#25190f;font-weight:bold;}
+#shell #primary:hover {background:#ffb364;}
+#shell entry {background:#14171d;color:white;border:1px solid #434651;border-bottom:2px solid #ff913d;border-radius:9px;padding:7px 12px;}
+#shell separator {background:#3a3f49;}
