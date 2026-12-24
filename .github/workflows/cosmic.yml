@@ -19,7 +19,7 @@ jobs:
         id: base
         with:
           path: root.tar.zst
-          key: cosmic-${{ hashFiles('cosmic/base.sh','cosmic/repo.sh') }}
+          key: cosmic-452e2944c4d1815da8cbab95f2aa831b598a9dc275ca0430e64ce78e12e27c36
       - if: steps.base.outputs.cache-hit != 'true'
         run: |
           sudo bash cosmic/base.sh
@@ -50,6 +50,10 @@ jobs:
           sudo chroot fs apt-get clean
           sudo rm fs/etc/resolv.conf
           sudo ln -s /run/NetworkManager/resolv.conf fs/etc/resolv.conf
+      - name: Wait for weather applet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run watch 51623867814 --interval 20 --exit-status --repo "$GITHUB_REPOSITORY"
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}

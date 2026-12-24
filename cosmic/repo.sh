@@ -15,5 +15,6 @@ Package: *
 Pin: origin apt.justaguy.dev
 Pin-Priority: -1
 EOF
-curl -fsSL --retry 4 https://github.com/avrojit-ovi/AvroShot/releases/download/v1.0.2/avroshot_1.0.2_all.deb -o "$root/tmp/avroshot.deb"
-echo "324cc2ec72993bf5469eb0190b176084a8d6a08d6f37e0c66daa5430808c9b27  $root/tmp/avroshot.deb" | sha256sum -c -
+avro=${AVRO_DEST:-$root/tmp/avroshot.deb}
+curl -fsSL --retry 4 https://github.com/avrojit-ovi/AvroShot/releases/download/v1.0.2/avroshot_1.0.2_all.deb -o "$avro"
+echo "324cc2ec72993bf5469eb0190b176084a8d6a08d6f37e0c66daa5430808c9b27  $avro" | sha256sum -c -

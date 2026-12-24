@@ -79,6 +79,7 @@ Version: 2.0.0~preview1
 Architecture: amd64
 Maintainer: CrabOS <crabos@localhost>
 Description: CrabOS session defaults and optional application setup
+Replaces: crabos-coast (<= 1.2.0)
 Depends: cosmic-session, cosmic-files, cosmic-edit, cosmic-store, cosmic-term, cosmic-monitor, libgtk-4-1, libnotify-bin, pkexec, flatpak, curl, xdg-utils, network-manager, avroshot
 EOF
 cat >"$out/DEBIAN/postinst" <<'EOF'
