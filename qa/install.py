@@ -12,7 +12,7 @@ disk=Path(tmp.name)/'disk.qcow2'
 sp.run(["qemu-img","create","-f","qcow2",str(disk),"42G"],check=True)
 args="qemu-system-x86_64 -accel kvm -cpu host -smp 2 -m 4096 -nic none -display none -qmp unix:/tmp/crab-qmp,server=on,wait=off -monitor stdio -usb -device usb-tablet".split()
 args+=["-drive",f"file={disk},format=qcow2,if=virtio"]
-if mode=='bios':
+if mode=='bios' and '--icons' in sys.argv:
     import hashlib
     for line in (Path(__file__).resolve().parents[1]/'gnome/icons.list').read_text().splitlines():
         name,digest,url,_=line.split()
@@ -75,8 +75,15 @@ def advance(words):
     else: key('alt-n',2)
 vm=boot(True)
 try:
-    time.sleep(58)
-    shot('desktop')
+    time.sleep(50)
+    for i in range(24):
+        screen=shot('ready'+str(i))
+        if any(t.lower() in ('calendar','memory','system') for t,_,_ in screen):
+            time.sleep(10)
+            verify=shot('desktop')
+            if any(t.lower() in ('calendar','memory','system') for t,_,_ in verify):break
+        time.sleep(6)
+    else: raise RuntimeError("Live desktop not ready")
     pointer(16384,32767,False)
     time.sleep(1)
     shot('dock')
