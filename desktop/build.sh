@@ -6,6 +6,13 @@ echo 'a80cb45b36e5aadcd06bb96c7cf23f0898c63632b21d69c61a2c34be128cfef1  base.iso
 xorriso -osirrox on -indev base.iso -extract / iso
 chmod -R u+w iso
 sudo unsquashfs -no-progress -d fs iso/live/filesystem.squashfs
+curl -fLsS --retry 4 https://deb.debian.org/debian/pool/main/s/squashfs-tools/squashfs-tools_4.6.1-1_amd64.deb -o sq.deb
+echo '0e185122f5858132bbc709e26228ba28cf7f0c41f6ed26e3f55f518f2a53b59d  sq.deb' | sha256sum -c -
+sudo cp sq.deb fs/tmp/squashfs-tools.deb
+sudo chroot fs dpkg --install /tmp/squashfs-tools.deb
+sudo unlink fs/tmp/squashfs-tools.deb
+sudo chroot fs sh -c 'unsquashfs -version; test -x /usr/bin/unsquashfs'
+sudo chroot fs dpkg-query -W >iso/live/filesystem.packages
 sudo bash desktop/install.sh
 sudo mksquashfs fs new.squashfs -noappend -no-progress -comp zstd -Xcompression-level 5 -b 128K -processors 3
 mv new.squashfs iso/live/filesystem.squashfs

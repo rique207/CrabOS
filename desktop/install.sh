@@ -17,15 +17,23 @@ for name in Ember Cove; do
 done
 convert "$art/Ember.jpg" -thumbnail '420x132^' -gravity center -extent 420x132 "$art/banner.jpg"
 install -m755 desktop/shell.py fs/usr/local/bin/crabos
+install -m755 desktop/crabos-install fs/usr/local/bin/
 install -m755 desktop/crabos-start fs/usr/local/bin/
 install -m644 desktop/shell.css "$art/"
 install -Dm644 desktop/gtk.css fs/etc/skel/.config/gtk-3.0/gtk.css
 python3 desktop/panel.py fs
 cp "$art/Ember.jpg" "$art/ember.jpg"
+# New monitor fallback for Xfdesktop, including its stock symlinks.
+for file in fs/usr/share/backgrounds/xfce/xfce-x*.{png,jpg,svg} fs/usr/share/backgrounds/xfce/xfce*.svg fs/usr/share/xfce4/backdrops/xfce*.{png,jpg,svg}; do
+  if [ -e "$file" ] || [ -L "$file" ]; then
+    ln -sfn /usr/share/crabos/Ember.jpg "$file"
+  fi
+done
+ls -la fs/usr/share/backgrounds/xfce/ || true
 sed -i '/default-user-image/d;s/ember.jpg/Ember.jpg/' fs/etc/lightdm/lightdm-gtk-greeter.conf
 sed -i 's/0\.1/0.2/g' fs/usr/lib/os-release
 sed -i 's/^Name=.*/Name=CrabOS Settings/;s/^Comment=.*/Comment=Personalization, power and updates/;s@^Icon=.*@Icon=/usr/share/crabos/settings.png@' fs/usr/share/applications/crabos.desktop fs/etc/xdg/autostart/crabos.desktop
-sed -i 's@^Icon=.*@Icon=/usr/share/crabos/install.png@;s/^Name=.*/Name=Install CrabOS/' fs/usr/share/applications/calamares*.desktop
+sed -i 's@^Exec=.*@Exec=/usr/local/bin/crabos-install@;s@^Icon=.*@Icon=/usr/share/crabos/install.png@;s/^Name=.*/Name=Install CrabOS/' fs/usr/share/applications/calamares*.desktop
 cp -r calamares/. fs/etc/calamares/
 brand=fs/etc/calamares/branding/debian
 convert "$art/Cove.jpg" -thumbnail '460x245^' -gravity center -extent 460x245 "$brand/welcome.png"

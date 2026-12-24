@@ -1,0 +1,14 @@
+#!/bin/sh
+# Launch only from live media, after checking installer dependencies.
+set -eu
+fail() {
+  xmessage -center "Setup cannot start: $1. Restart from a verified CrabOS USB image." || true
+  exit 1
+}
+image=/run/live/medium/live/filesystem.squashfs
+[ -r "$image" ] || fail "live image unavailable"
+for tool in unsquashfs rsync grub-install calamares-install-debian pkexec; do
+  command -v "$tool" >/dev/null || fail "missing $tool"
+done
+unsquashfs -s "$image" >/dev/null || fail "unreadable system image"
+exec calamares-install-debian

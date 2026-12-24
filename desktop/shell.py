@@ -42,7 +42,7 @@ def error(msg):
     d.destroy()
 def run(cmd,check=False):
     try:
-        proc=sp.Popen(cmd.split(),stderr=sp.PIPE if check else None)
+        proc=sp.Popen(cmd.split(),stderr=sp.DEVNULL if check else None)
         if menu: window.hide()
         if check:
             def done():
@@ -79,8 +79,8 @@ def display_menu():
     heading=put(title,label("Pinned","section"),True)
     put(title,button(label("All apps   ›"),lambda:run("xfce4-appfinder"),"small"))
     grid=put(main,Gtk.Grid(column_spacing=3,row_spacing=4,column_homogeneous=True))
-    pins=[("files","Files","thunar"),("web","Browser","firefox-esr"),("notes","Notes","mousepad"),("settings","Settings","crabos"),("store","Software","synaptic-pkexec"),("screen","Display","xfce4-display-settings"),("photo","Wallpapers","crabos --wall"),("power","Power","xfce4-power-manager-settings"),("terminal","Terminal","xfce4-terminal"),("trash","Trash","thunar trash:///")]
-    if live: pins[8]=("install","Install","calamares-install-debian")
+    pins=[("files","Files","thunar"),("web","Browser","firefox-esr"),("notes","Notes","mousepad"),("settings","Settings","crabos"),("store","Software","synaptic-pkexec"),("screen","Display","xfce4-display-settings"),("photo","Wallpapers","crabos --wall"),("power","Battery","xfce4-power-manager-settings"),("terminal","Terminal","xfce4-terminal"),("trash","Trash","thunar trash:///")]
+    if live: pins[8]=("install","Install","crabos-install")
     def launch(app):
         try: app.launch([],None)
         except GLib.Error as e: error(e)
@@ -105,7 +105,7 @@ def display_menu():
             text.set_max_width_chars(10)
             text.set_ellipsize(3)
             b=button(col,lambda c=cmd:run(c) if isinstance(c,str) else launch(c),"tile")
-            b.set_tooltip_text(name)
+            if len(name)>10: b.set_tooltip_text(name)
             grid.attach(b,n%5,n//5,1,1)
         if not choices: grid.attach(label("No matching apps"),0,0,5,1)
         grid.show_all()
@@ -140,7 +140,7 @@ def preferences():
     home=page("screen","Overview","CrabOS   /   Debian 13   /   64-bit")
     put(home,Gtk.Image.new_from_file(str(ROOT/"banner.jpg")))
     if live:
-        put(home,item("install","Install CrabOS…","calamares-install-debian","primary"))
+        put(home,item("install","Install CrabOS…","crabos-install","primary"))
         put(home,label("Choose your language in the installer. Back up files first.","muted"))
     put(home,item("settings","All system settings","xfce4-settings-manager"))
     design=page("photo","Personalize","Choose a wallpaper")
@@ -160,7 +160,7 @@ def preferences():
         put(energy,item("power",name,"powerprofilesctl set "+profile,check=True))
     put(energy,item("settings","Sleep and battery","xfce4-power-manager-settings"))
     apps=page("store","Applications","Manage software and connections")
-    for args in [("store","Software packages","synaptic-pkexec"),("web","Network connections","nm-connection-editor"),("screen","Windows app preferences","winecfg"),("grid","All applications","xfce4-appfinder")]:
+    for args in [("store","Software packages","synaptic-pkexec"),("web","Network connections","nm-connection-editor"),("web","Bluetooth devices","blueman-manager"),("screen","Windows app preferences","winecfg"),("grid","All applications","xfce4-appfinder")]:
         put(apps,item(*args))
     updates=page("update","Updates","Automatic security updates never restart the PC.")
     for name,key in [("Enable automatic updates","on"),("Disable automatic updates","off")]:
