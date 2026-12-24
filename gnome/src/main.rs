@@ -25,7 +25,7 @@ fn card(parent:&Row,title:&str,image:&str,control:&impl IsA<gtk::Widget>){
 fn desktop_options(win:&ApplicationWindow) {
     let dialog=win;
     dialog.set_title(Some("Desktop"));
-    dialog.set_default_size(680,500);
+    dialog.set_default_size(710,410);
     dialog.add_css_class("settings");
     let col=Row::new(Vertical,8);
     col.add_css_class("options");
@@ -86,6 +86,17 @@ fn desktop_options(win:&ApplicationWindow) {
     actions.append(&reset);
     col.append(&actions);
     col.append(&status);
+    let preview=gtk::Picture::for_filename("/usr/share/crabos/Night.png");
+    preview.set_can_shrink(true);
+    preview.set_height_request(108);
+    let redraw=move |w:&gtk::DropDown|{
+        let name=names.get(w.selected() as usize).unwrap_or(&"Night");
+        let suffix=if w.selected()>1 {"-0"}else{""};
+        preview.set_filename(Some(format!("/usr/share/crabos/{name}{suffix}.png")));
+    };
+    let thumb=preview.clone();
+    redraw(&wall);
+    wall.connect_selected_notify(redraw);
     let animations=gtk::Switch::new();
     gio::Settings::new("org.gnome.desktop.interface").bind("enable-animations",&animations,"active").build();
     card(&col,"Animations","media-playback-start-symbolic",&animations);
@@ -101,6 +112,8 @@ fn desktop_options(win:&ApplicationWindow) {
             if i<2 {extras.append(&child);}else{appearance.append(&child);}
         }
     }
+    let frame=gtk::ScrolledWindow::builder().min_content_height(108).max_content_height(108).hscrollbar_policy(gtk::PolicyType::Never).vscrollbar_policy(gtk::PolicyType::Never).child(&thumb).build();
+    appearance.prepend(&frame);
     if let Some(anim)=col.last_child(){col.remove(&anim);appearance.append(&anim);}
     pages.add_titled(&appearance,Some("appearance"),"Personalization");
     pages.add_titled(&extras,Some("widgets"),"Widgets");
@@ -333,7 +346,12 @@ fn main(){
         style.load_from_data(include_str!("../glass.css"));
         gtk::style_context_add_provider_for_display(&gtk::gdk::Display::default().unwrap(),&style,800);
         let win=ApplicationWindow::builder().application(app).title(if find{"Search apps"}else{"Software Update"}).build();
-        if !find{win.add_css_class("settings");}
+        if !find{
+            win.add_css_class("settings");
+            let header=gtk::HeaderBar::new();
+            header.set_decoration_layout(Some(":minimize,maximize,close"));
+            win.set_titlebar(Some(&header));
+        }
         if find{search(&win)}else{
             if widgets {desktop_options(&win);return;}
             win.set_default_size(720,480);

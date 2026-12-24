@@ -151,6 +151,21 @@ fn widgets(app:&Application){
     let col=Row::new(Vertical,14);
     let prefs=gio::Settings::new("org.crabos.desktop");
     let stats=Label::new(None);
+    let graph=gtk::DrawingArea::new();
+    graph.set_content_height(54);
+    let history=Rc::new(std::cell::RefCell::new([0f64;36]));
+    let values=history.clone();
+    graph.set_draw_func(move |widget,c,w,h|{
+        let rgba=widget.style_context().lookup_color("accent_color").unwrap_or(gtk::gdk::RGBA::new(1.0,0.46,0.0,1.0));
+        let color=|a|c.set_source_rgba(rgba.red() as f64,rgba.green() as f64,rgba.blue() as f64,a);
+        c.set_line_width(2.);
+        for (i,p) in values.borrow().iter().enumerate(){
+            c.line_to(i as f64*w as f64/35., h as f64-2.-p*(h-4) as f64);
+        }
+        color(1.);let _=c.stroke_preserve();
+        c.line_to(w as f64,h as f64);c.line_to(0.,h as f64);
+        color(0.16);let _=c.fill();
+    });
     for (key,title) in [("calendar","Calendar"),("system","System")]{
         let card=Row::new(Vertical,7);
         card.add_css_class("tile");
@@ -160,7 +175,7 @@ fn widgets(app:&Application){
         let close=Button::with_label("×");let p=prefs.clone();
         close.connect_clicked(move |_|{let _=p.set_boolean(key,false);});
         heading.append(&close);card.append(&heading);
-        if key=="calendar"{card.append(&gtk::Calendar::new());}else{card.append(&stats);}
+        if key=="calendar"{card.append(&gtk::Calendar::new());}else{card.append(&graph);card.append(&stats);}
         prefs.bind(key,&card,"visible").get_only().build();
         col.append(&card);
     }
@@ -172,6 +187,10 @@ fn widgets(app:&Application){
             if cpu.len()==8 && mem.len()==3{
                 let total=cpu.iter().sum::<u64>();let idle=cpu[3]+cpu[4];
                 let (t,i)=prev.replace((total,idle));
+                let mut points=history.borrow_mut();
+                points.rotate_left(1);
+                points[35]=(1.-idle.saturating_sub(i) as f64/total.saturating_sub(t).max(1) as f64).clamp(0.,1.);
+                graph.queue_draw();
                 stats.set_label(&format!("CPU    {:.1}%        RAM    {:.1}%",100.-100.*idle.saturating_sub(i) as f64/total.saturating_sub(t).max(1) as f64,100.-100.*mem[2] as f64/mem[0] as f64));
             }
         }

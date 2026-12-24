@@ -24,7 +24,7 @@ install -m755 gnome/coast-lock "$bin/"
 install -m755 gnome/autostart "$art/labwc/"
 cp gnome/rc.xml "$art/labwc/"
 cp gnome/org.crabos.desktop.gschema.xml "$share/glib-2.0/schemas/"
-cp gnome/gtk.css "$art/"
+cp gnome/mako.conf gnome/gtk.css "$art/"
 mkdir -p "$share/icons/CoastLocal/scalable"
 cp gnome/index.theme "$share/icons/CoastLocal/"
 cat >"$share/wayland-sessions/coast.desktop" <<EOF
@@ -44,7 +44,7 @@ Icon=$icon
 Categories=Utility;
 EOF
 done <<EOF
-Files Files --files coast-files
+Files Files --files system-file-manager
 Editor Editor --editor accessories-text-editor
 Widgets Desktop --widgets preferences-desktop
 Updates Software_Update --updates software-update-available
@@ -75,7 +75,7 @@ Version: 1.2.0
 Architecture: amd64
 Maintainer: CrabOS <crabos@localhost>
 Description: Rust desktop session, software updater and network fixes
-Depends: labwc, libgtk4-layer-shell0, libgtk-4-1, swaybg, swaylock, swayidle, mako-notifier, lxpolkit, network-manager, network-manager-gnome, wpasupplicant, blueman, pavucontrol, pulseaudio-utils, playerctl, alacritty, curl, firmware-mediatek, iw, rfkill, wireless-regdb, xwayland, pkexec, gsettings-desktop-schemas, xdg-desktop-portal-gtk, xdg-desktop-portal-wlr
+Depends: ca-certificates, libglib2.0-bin, libnotify-bin, labwc, libgtk4-layer-shell0, libgtk-4-1, swaybg, swaylock, swayidle, mako-notifier, lxpolkit, network-manager, network-manager-gnome, wpasupplicant, blueman, pavucontrol, pulseaudio-utils, playerctl, alacritty, curl, firmware-mediatek, iw, rfkill, wireless-regdb, xwayland, pkexec, gsettings-desktop-schemas, xdg-desktop-portal-gtk, xdg-desktop-portal-wlr
 EOF
 cat >"$out/DEBIAN/postinst" <<'EOF'
 #!/bin/sh
