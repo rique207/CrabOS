@@ -200,12 +200,21 @@ fn search(win:&ApplicationWindow) {
         let q=entry.text().trim().to_lowercase();
         if q.is_empty(){reveal.set_reveal_child(false);return}
         let mut hits:Vec<_>=apps.iter().filter(|a|a.display_name().to_lowercase().contains(&q)
-            ||a.id().is_some_and(|id|id.to_lowercase().contains(&q))).collect();
+            ||a.id().is_some_and(|id|id.trim_end_matches(".desktop").to_lowercase().contains(&q))).collect();
         hits.sort_by_key(|a|!a.display_name().to_lowercase().starts_with(&q));
         for app in hits.iter().take(6){
             let row=Row::new(Horizontal,15);
             if let Some(i)=app.icon(){
                 let image=gtk::Image::from_gicon(&i);
+                let id=app.id().unwrap_or_default();
+                let key=match id.trim_end_matches(".desktop"){
+                    "org.crabos.Files"=>"coast-files","org.crabos.Widgets"=>"preferences-desktop",
+                    "org.crabos.Editor"=>"accessories-text-editor",other=>other
+                };
+                if !key.contains('/') && gtk::Settings::default().and_then(|s|s.gtk_icon_theme_name()).as_deref()==Some("CoastPersonal"){
+                    let path=glib::user_data_dir().join("icons/CoastPersonal/scalable").join(format!("{key}.png"));
+                    if path.is_file(){image.set_from_file(Some(path));}
+                }
                 image.set_pixel_size(32);
                 row.append(&image);
             }

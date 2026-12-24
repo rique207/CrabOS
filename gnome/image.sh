@@ -19,7 +19,7 @@ mformat -i esp.img ::
 mmd -i esp.img ::/EFI ::/EFI/BOOT
 mcopy -i esp.img iso/EFI/BOOT/BOOTX64.EFI ::/EFI/BOOT/
 sed -i 's/username=rust/username=crab/g;s/0\.2  /1.2  /;s/Start > Install/Install CrabOS in the dock/' iso/isolinux/start.cfg iso/boot/grub/grub.cfg
-mksquashfs fs iso/live/filesystem.squashfs -noappend -no-progress -comp xz -b 1M
+mksquashfs fs iso/live/filesystem.squashfs -noappend -no-progress -comp zstd -Xcompression-level 16 -b 512K
 xorriso -as mkisofs -r -J -joliet-long -V CRABOS_12 -isohybrid-mbr "/usr/lib/ISOLINUX/isohdpfx.bin" -partition_offset 16 -c isolinux/boot.cat -b isolinux/isolinux.bin -no-emul-boot -boot-load-size 4 -boot-info-table -append_partition 2 0xef esp.img -appended_part_as_gpt -eltorito-alt-boot -e '--interval:appended_partition_2:all::' -no-emul-boot -o "CrabOS-1.2-amd64.iso" "iso"
 sha256sum CrabOS-1.2-amd64.iso | tee SHA256SUMS
 test "$(stat -c %s CrabOS-1.2-amd64.iso)" -lt 2147483648

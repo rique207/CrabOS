@@ -46,7 +46,7 @@ EOF
 done <<EOF
 Files Files --files system-file-manager
 Editor Editor --editor accessories-text-editor
-Widgets Desktop --widgets preferences-desktop
+Widgets Desktop --widgets preferences-system-symbolic
 Updates Software_Update --updates software-update-available
 EOF
 cat >"$sys/crab-drivers.service" <<EOF

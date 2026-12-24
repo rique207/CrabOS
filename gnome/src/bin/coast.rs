@@ -103,14 +103,19 @@ fn dock(app:&Application){
     ]{
         if name=="Install" && !std::path::Path::new("/run/live/medium").exists(){continue;}
         let b=action("",cmd,args);
-        let image=gtk::Image::from_icon_name(if icon=="coast-files" {"system-file-manager"} else {icon});
+        let fallback=match icon{
+            "coast-files"=>"folder","preferences-desktop"=>"preferences-system-symbolic",_=>icon
+        };
+        let image=gtk::Image::from_icon_name(fallback);
         let prefs=gio::Settings::new("org.gnome.desktop.interface");
         let reload=move |image:&gtk::Image|{
             let path=glib::user_data_dir().join("icons/CoastPersonal/scalable").join(format!("{icon}.png"));
             if prefs.string("icon-theme")=="CoastPersonal" && path.exists(){
                 image.set_from_file(Some(path));
+                image.set_pixel_size(58);
             }else{
-                image.set_icon_name(Some(if icon=="coast-files"{"system-file-manager"}else{icon}));
+                image.set_icon_name(Some(fallback));
+                image.set_pixel_size(44);
             }
         };
         reload(&image);
@@ -122,7 +127,7 @@ fn dock(app:&Application){
             if last.as_ref()!=Some(&state){reload(&target);last=Some(state);}
             glib::ControlFlow::Continue
         });
-        image.set_pixel_size(50);
+        image.set_size_request(58,58);
         b.set_child(Some(&image));
         b.set_tooltip_text(Some(name));
         row.append(&b);
@@ -130,7 +135,7 @@ fn dock(app:&Application){
     reveal.set_child(Some(&row));
     col.append(&reveal);
     let edge=Row::new(Horizontal,0);
-    edge.set_size_request(500,4);
+    edge.set_size_request(580,4);
     col.append(&edge);
     let motion=gtk::EventControllerMotion::new();
     let show=reveal.clone();
@@ -140,10 +145,10 @@ fn dock(app:&Application){
         let m=m.clone();let h=hide.clone();
         glib::timeout_add_local_once(Duration::from_millis(330),move ||if !m.contains_pointer(){h.set_reveal_child(false)});
     });
-    col.add_controller(motion);
+    col.add_controller(motion.clone());
     win.set_child(Some(&col));win.present();
     reveal.set_reveal_child(true);
-    glib::timeout_add_seconds_local_once(4,move ||reveal.set_reveal_child(false));
+    glib::timeout_add_seconds_local_once(4,move ||if !motion.contains_pointer(){reveal.set_reveal_child(false)});
 }
 fn widgets(app:&Application){
     let win=layer(app,"coast-widgets",Layer::Bottom,&[Edge::Top,Edge::Right]);
