@@ -8,11 +8,11 @@ enable-hot-corners=false
 clock-show-date=true
 
 [org.gnome.desktop.wm.preferences]
-button-layout='close,minimize,maximize:'
+button-layout=':minimize,maximize,close'
 
 [org.gnome.desktop.background]
-picture-uri='file:///usr/share/crabos/cycle.xml'
-picture-uri-dark='file:///usr/share/crabos/cycle.xml'
+picture-uri='file:///usr/share/crabos/Night.png'
+picture-uri-dark='file:///usr/share/crabos/Night.png'
 picture-options='zoom'
 
 [org.gnome.desktop.input-sources]
