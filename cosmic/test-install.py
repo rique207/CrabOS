@@ -105,10 +105,11 @@ try:
     time.sleep(3)
     words=shot('review')
     assert (w,h)==(1280,800) and any('/dev/vda' in t for t,_,_ in words)
-    pos=next(((x,y) for t,x,y in words if 'install' in t.lower() and x>w*.65 and y>h*.65),None)
-    click(*(pos or (1008,630)),3)
-    pointer(2000,2000,False)
+    key('alt-i',4)
     words=shot('confirm')
+    if not any(t.lower() in ('undo','continue','changes.','changes','now') for t,_,_ in words):
+        click(1008,737,3)
+        words=shot('confirm2')
     if not any(t.lower() in ('undo','continue','changes.','changes','now') for t,_,_ in words): raise RuntimeError('No confirmation')
     key('ret',4)
     for i in range(32):
