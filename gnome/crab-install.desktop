@@ -3,6 +3,6 @@ Type=Application
 Name=Install CrabOS
 Name[pt]=Instalar CrabOS
 Exec=/usr/local/bin/crabos-install
-Icon=drive-harddisk
+Icon=coast-install
 Categories=System;Settings;
 StartupNotify=true

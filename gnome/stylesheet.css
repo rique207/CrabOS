@@ -2,8 +2,8 @@
 #panel.coast-panel .system-status-icon {icon-size:16px;}
 .coast-title {spacing:10px;padding:0 20px;font-size:15px;}
 .coast-card,.coast-dock {background-color:rgba(39,40,47,.80);border:1px solid rgba(255,255,255,.24);border-radius:22px;box-shadow:0 7px 22px rgba(0,0,0,.24);color:white;}
-.coast-dock {padding:10px 20px;spacing:9px;border-radius:29px;}
-.coast-app {padding:8px 11px 10px;border-radius:15px;border-bottom:3px solid transparent;transition-duration:145ms;}
+.coast-dock {padding:7px 20px;spacing:9px;border-radius:29px;}
+.coast-app {padding:8px 11px 2px;border-radius:15px;transition-duration:145ms;}
 .coast-app:hover,.coast-app:focus {background-color:rgba(255,255,255,.09);}
 .coast-app:active {background-color:rgba(255,130,55,.24);}
 .widgets {spacing:15px;width:195px;}
@@ -17,3 +17,5 @@
 .weekday {color:#dedee4;}
 .stat {font-size:12px;padding-top:3px;}
 .coast-line {height:38px;}
+.coast-dot {margin-top:7px;width:6px;height:6px;background-color:white;border-radius:3px;}
+.coast-dot.focused {width:35px;height:5px;background-color:#ff7900;}

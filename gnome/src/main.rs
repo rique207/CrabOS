@@ -34,10 +34,13 @@ fn card(parent:&Row,title:&str,image:&str,control:&impl IsA<gtk::Widget>){
 fn settings(win:&ApplicationWindow) {
     let prefs=gio::Settings::new("org.gnome.desktop.interface");
     let root=Row::new(Horizontal,0);
-    let nav=Row::new(Vertical,5);
+    let nav=Row::new(Vertical,4);
     nav.add_css_class("rail");
     nav.set_width_request(214);
-    let filter=gtk::SearchEntry::new();
+    let filter=gtk::Entry::new();
+    filter.set_width_chars(12);
+    filter.set_max_width_chars(18);
+    filter.set_icon_from_icon_name(gtk::EntryIconPosition::Primary,Some("system-search-symbolic"));
     filter.set_placeholder_text(Some("Search"));
     nav.append(&filter);
     for (name,img,panel) in [
@@ -61,7 +64,7 @@ fn settings(win:&ApplicationWindow) {
         });
         nav.append(&b);
         let weak=b.downgrade();
-        filter.connect_search_changed(move |e|if let Some(b)=weak.upgrade(){
+        filter.connect_changed(move |e|if let Some(b)=weak.upgrade(){
             b.set_visible(name.to_lowercase().contains(&e.text().to_lowercase()));
         });
     }
@@ -71,7 +74,10 @@ fn settings(win:&ApplicationWindow) {
     body.set_hexpand(true);
     let header=gtk::WindowHandle::new();
     let title=gtk::CenterBox::new();
-    title.set_center_widget(Some(&Label::new(Some("Settings"))));
+    title.add_css_class("title-strip");
+    let heading=Label::new(Some("Settings"));
+    heading.set_margin_end(216);
+    title.set_center_widget(Some(&heading));
     let controls=gtk::WindowControls::new(gtk::PackType::End);
     controls.set_decoration_layout(Some(":minimize,maximize,close"));
     title.set_end_widget(Some(&controls));
@@ -154,7 +160,7 @@ fn settings(win:&ApplicationWindow) {
         card(&body,"Sound","audio-volume-high-symbolic",&b);
     }
     root.append(&body);
-    win.set_default_size(850,515);
+    win.set_default_size(808,484);
     win.set_child(Some(&root));
     win.add_css_class("settings");
 }
@@ -170,15 +176,18 @@ fn search(win:&ApplicationWindow) {
     col.append(&field);
     let list=gtk::ListBox::new();
     list.set_activate_on_single_click(true);
-    list.set_visible(false);
-    col.append(&list);
+    let reveal=gtk::Revealer::new();
+    reveal.set_transition_duration(160);
+    reveal.set_transition_type(gtk::RevealerTransitionType::SlideDown);
+    reveal.set_child(Some(&list));
+    col.append(&reveal);
     let mut apps:Vec<_>=gio::AppInfo::all().into_iter().filter(|a|a.should_show()).collect();
     apps.sort_by_key(|a|a.display_name().to_lowercase());
     let results=list.clone();
     field.connect_changed(move |entry|{
         while let Some(child)=results.first_child(){results.remove(&child);}
         let q=entry.text().trim().to_lowercase();
-        if q.is_empty(){results.set_visible(false);return}
+        if q.is_empty(){reveal.set_reveal_child(false);return}
         let mut hits:Vec<_>=apps.iter().filter(|a|a.display_name().to_lowercase().contains(&q)
             ||a.id().is_some_and(|id|id.to_lowercase().contains(&q))).collect();
         hits.sort_by_key(|a|!a.display_name().to_lowercase().starts_with(&q));
@@ -202,7 +211,13 @@ fn search(win:&ApplicationWindow) {
             });
             results.append(&item);
         }
-        results.set_visible(true);
+        if hits.is_empty(){
+            let empty=Label::new(Some("No apps found"));
+            empty.set_margin_top(10);
+            empty.set_margin_bottom(10);
+            results.append(&empty);
+        }
+        reveal.set_reveal_child(true);
         if let Some(first)=results.row_at_index(0){results.select_row(Some(&first));}
     });
     
@@ -238,8 +253,20 @@ fn main(){
         gtk::style_context_add_provider_for_display(&gtk::gdk::Display::default().unwrap(),&style,800);
         let win=ApplicationWindow::builder().application(app).title(if find{"Search apps"}else{"Settings"}).build();
         if find{search(&win)}else{
-            win.set_titlebar(Some(&Row::new(Horizontal,0)));
+            let spacer=Row::new(Horizontal,0);
+            spacer.set_visible(false);
+            win.set_titlebar(Some(&spacer));
             settings(&win)
+        }
+        let animate=!check && gio::Settings::new("org.gnome.desktop.interface").boolean("enable-animations");
+        if animate {
+            win.set_opacity(0.1);
+            let start=std::time::Instant::now();
+            win.add_tick_callback(move |widget,_|{
+                let t=(start.elapsed().as_secs_f64()/0.18).min(1.0);
+                widget.set_opacity(1.0-0.9*(1.0-t).powi(3));
+                if t>=1.0 {glib::ControlFlow::Break}else{glib::ControlFlow::Continue}
+            });
         }
         win.present();
         if check{win.close();}

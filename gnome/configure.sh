@@ -19,6 +19,10 @@ done
 for pair in org.gnome.Nautilus:files org.gnome.Software:software org.gnome.Console:console org.gnome.TextEditor:editor; do
   sed -i "s/^Icon=.*/Icon=coast-${pair#*:}/" "$share/applications/${pair%:*}.desktop"
 done
+convert "$art/Night.png" -resize '128x128^' -gravity center -extent 128x128 \
+  -fill white -draw 'roundrectangle 28,84 100,98 6,6 polygon 57,27 71,27 71,57 87,57 64,79 41,57 57,57' \
+  \( -size 128x128 xc:none -fill white -draw 'roundrectangle 0,0 127,127 30,30' \) \
+  -compose CopyOpacity -composite "$share/icons/hicolor/128x128/apps/coast-install.png"
 chroot fs gtk-update-icon-cache -f /usr/share/icons/hicolor
 gnome/target/release/cursors
 cp gnome/{extension.js,widgets.js,metadata.json,stylesheet.css} "$ext/"

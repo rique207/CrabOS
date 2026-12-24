@@ -88,16 +88,28 @@ export default class Coast extends Extension {
         const start=new St.Button({child:new St.Icon({icon_name:'coast-crab',icon_size:size}),style_class:'coast-app',accessible_name:'Search apps',track_hover:true});
         start.connect('clicked',()=>this.search());
         this.motion(start);
+        start.set_style('padding-bottom: 16px;');
         this.dock.add_child(start);
         for (const app of apps) {
-            const b = new St.Button({child:app.create_icon_texture(size),accessible_name:app.get_name(),
+            const tile=new St.BoxLayout({vertical:true});
+            const picture=app.create_icon_texture(size);
+            picture.x_align=Clutter.ActorAlign.CENTER;
+            tile.add_child(picture);
+            const indicator=new St.Widget({x_align:Clutter.ActorAlign.CENTER,style_class:'coast-dot'});
+            tile.add_child(indicator);
+            const b = new St.Button({child:tile,accessible_name:app.get_name(),
                 style_class:'coast-app',can_focus:true,track_hover:true});
             this.motion(b);
             b.connect('clicked',()=>{
                 app.activate();
                 b.ease({translation_y:-12,duration:120,onComplete:()=>b.ease({translation_y:0,duration:240,mode:Clutter.AnimationMode.EASE_OUT_BOUNCE})});
             });
-            const sync=()=>b.set_style(app.get_n_windows()?'border-color:#ff8518;':null);
+            const sync=()=>{
+                indicator.opacity=app.get_n_windows()?255:0;
+                indicator.set_style_class_name(global.display.focus_window && app.get_windows().includes(global.display.focus_window)?'coast-dot focused':'coast-dot');
+            };
+            const focusId=global.display.connect('notify::focus-window',sync);
+            b.connect('destroy',()=>global.display.disconnect(focusId));
             const id = app.connect('windows-changed',sync);
             b.connect('destroy',()=>app.disconnect(id));
             sync();
@@ -125,7 +137,7 @@ export default class Coast extends Extension {
         const edge=m.y+m.height;
         if (dock.width && dock.height) {
             const dx=Math.round(m.x+(m.width-dock.width)/2);
-            const dy=edge-dock.height-10;
+            const dy=edge-dock.height-15;
             if (dock.x!==dx || dock.y!==dy) dock.set_position(dx,dy);
             const bottom=!!(!Main.overview.visible && (first || (inside && y<edge &&
                 (y>=edge-2 || (this.bottom && y>=dy-8 && x>=dx-24 && x<=dx+dock.width+24)))));
