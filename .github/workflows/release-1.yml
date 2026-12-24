@@ -1,0 +1,46 @@
+name: Publish verified CrabOS
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-1.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'rique207/CrabOS'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51570231637
+          name: image
+      - name: Confirm both installations and publish
+        run: |
+          set -euo pipefail
+          test "$(gh run view 51572632890 --json conclusion --jq .conclusion)" = success
+          test "$(gh run view 51572632890 --json jobs --jq '[.jobs[] | select(.conclusion=="success")] | length')" -eq 2
+          grep -Fx 'b0ad18f2f41dc848169c780074fe3f350b4d097563a540ed948e24398aa183c0  CrabOS-1.0-amd64.iso' SHA256SUMS
+          sha256sum -c SHA256SUMS
+          curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/RELEASE.md" -o release.md
+          gh release create v1.0.0 --target "$GITHUB_SHA" --title "CrabOS 1.0 · Coast" --notes-file release.md CrabOS-1.0-amd64.iso SHA256SUMS
+          mkdir check
+          gh release download v1.0.0 --dir check
+          cmp SHA256SUMS check/SHA256SUMS
+          (cd check && sha256sum -c SHA256SUMS)
+      - name: Retire superseded public builds
+        run: |
+          set -euo pipefail
+          for tag in v0.1.0-alpha v0.1.1-alpha v0.2-rc1 v0.2-rc2 v0.2-rc3; do
+            if gh release view "$tag" >/dev/null 2>&1; then
+              gh release delete "$tag" --cleanup-tag --yes
+            elif gh api "repos/$GH_REPO/git/ref/tags/$tag" >/dev/null 2>&1; then
+              gh api -X DELETE "repos/$GH_REPO/git/refs/tags/$tag"
+            fi
+          done
+          gh release list
+          gh release view v1.0.0 --json url,assets

@@ -1,34 +1,50 @@
-# CrabOS 0.1.1 · edição experimental x86_64
+<p align="center"><img src="overlay/usr/share/crabos/crabos.png" width="82" alt=""></p>
 
-O CrabOS é uma personalização Debian 13 com Xfce. O Centro e o gerador do fundo são escritos em Rust. O sistema usa o kernel Linux, GTK 3, Xorg, LightDM e o instalador Calamares. O ficheiro logo.webp é o original fornecido pelo autor da marca.
+# CrabOS 🦀
 
-[Ajuda com i686, VirtualBox e QEMU](RELEASE.md)
+**Mais tempo de vida para o PC que você já tem.**
 
-## Experimentar
+O CrabOS é um sistema para PCs Intel e AMD de 64 bits, baseado no Debian com GNOME. Queremos que um computador antigo continue útil para estudar, navegar e trabalhar. A prioridade é a fluidez no uso diário. Nossa ambição é chegar ao ponto em que você possa trocar o Windows ou o macOS sem abrir mão dos aplicativos e recursos de que depende.
 
-Usa uma máquina virtual isolada, sem acesso a discos físicos, com 4 GB de memória, 2 processadores virtuais e um disco virtual novo de 30 GB. Monta a ISO como unidade ótica e escolhe **Experimentar ou instalar o CrabOS**. A sessão de teste não é persistente. O nome da conta temporária é rust e a palavra-passe de sessão é live. Esta conta tem privilégios de administração na sessão de teste. Não a uses para dados pessoais.
+[⬇️ Baixar a ISO e o SHA256SUMS](https://github.com/rique207/CrabOS/releases/tag/v1.0.0) · [Como compilar](BUILD.md) · [Relatar um problema](https://github.com/rique207/CrabOS/issues)
 
-O instalador modifica o disco escolhido. Faz os primeiros testes exclusivamente com um disco virtual descartável. Não há assinatura para Secure Boot. Não se recomenda instalar em equipamento de produção.
+![Personalização do CrabOS em uma máquina virtual](docs/settings.jpg)
 
-## Centro CrabOS
+| Dock na borda inferior | Busca pela tecla Windows |
+| --- | --- |
+| ![Dock](docs/dock.jpg) | ![Busca pelo Firefox ESR](docs/search.jpg) |
 
-O menu abre o Centro. A página Ambiente muda o comprimento da barra inferior do Xfce e dá acesso aos temas. Energia utiliza power-profiles-daemon. Nem todos os equipamentos têm modo de desempenho. Atualizações altera o ficheiro /etc/apt/apt.conf.d/99crabos. O modo automático destina-se a correções de segurança Debian, sem reinícios automáticos. O modo manual usa o Synaptic. Na primeira utilização com rede, escolhe Recarregar para obter o índice dos repositórios.
+## 🧭 Primeiros passos
 
-A compatibilidade Windows utiliza Wine de 64 bits. Não está incluído Wine de 32 bits, nem há suporte Android nesta edição. O catálogo é o Synaptic. Não há loja unificada, tradução universal de executáveis nem garantia de funcionamento de jogos, anticheat, periféricos ou drivers proprietários.
+| Para… | Faça isto |
+| --- | --- |
+| Abrir um aplicativo | Pressione **Windows ⊞**, digite o nome e pressione Enter. |
+| Ver Wi-Fi, volume e energia | Encoste o ponteiro no topo da tela principal e clique no canto direito. |
+| Mostrar os favoritos | Encoste o ponteiro na borda inferior. Fixe aplicativos pela visão geral do GNOME. |
+| Instalar aplicativos | Abra **Software**, pesquise pelo nome e confira a origem, as permissões e o espaço necessário. O catálogo do Flathub requer internet e pode levar alguns minutos para aparecer. |
+| Trocar o visual | Abra **Crab Settings**. Escolha tema, cor, papel de parede e ponteiro. Em PCs lentos, experimente desligar as animações. |
+| Encontrar o ponteiro | Sacuda o mouse de um lado para o outro. Em **Pointer**, escolha seta, ponto ou estilo clássico. |
 
-## Componentes próprios
+## 🌗 Acompanhe a luz do dia
 
-- centro.rs e style.css formam a aplicação GTK. Para compilar em Debian com rustc e libgtk-3-dev instalados, usa `rustc -O centro.rs -o crabos -l gtk-3 -l gdk-3 -l gobject-2.0`.
-- wall.rs escreve um fundo PPM em stdout. O JPEG final está em overlay/usr/share/crabos.
-- overlay contém os ficheiros adicionados à raiz do sistema. brand.py aplica alterações específicas aos pacotes da imagem de teste. Executa-o apenas dentro de uma árvore de construção isolada, nunca na raiz do sistema em uso.
-- boot, squash e mkiso são os passos de empacotamento usados neste ambiente. Dependem da árvore Debian preparada e das ferramentas auxiliares. Não constituem um construtor autónomo.
-- A lista de pacotes indica as versões integradas. Os direitos e licenças de terceiros constam de /usr/share/doc de cada pacote dentro da imagem. O firmware incluído pode estar sujeito a condições próprias de redistribuição.
+| Manhã | Tarde | Entardecer |
+| --- | --- | --- |
+| ![Cove](desktop/art/Cove.jpg) | ![Ember](desktop/art/Ember.jpg) | ![Halo](desktop/art/Halo.jpg) |
 
-## Instalação de teste
+![Fundo noturno do CrabOS](gnome/Night.png)
 
-1. Confirma a integridade com `sha256sum -c SHA256SUMS` na pasta da ISO.
-2. Arranca pela ISO e espera que o ambiente gráfico apareça. Abre **Instalar o CrabOS** no Centro.
-3. Confirma o idioma, o fuso horário e o teclado. Seleciona o disco virtual vazio. A opção de apagar o disco elimina todos os dados desse disco.
-4. Cria o utilizador e revê as alterações antes de confirmar. Quando terminar, desliga a máquina virtual, desmonta a ISO e arranca pelo disco virtual.
+Selecione **Auto** para alternar os fundos com o relógio local. Clique numa miniatura para manter um fundo fixo.
 
-O instalador é experimental. A instalação completa e o arranque pelo disco instalado ainda precisam de validação.
+## 💾 Experimente antes de instalar
+
+1. Use um PC **x86-64** com inicialização BIOS ou UEFI. Reserve pelo menos 25 GB no disco. Recomendamos 4 GB de RAM ou mais e aceleração gráfica. O desempenho varia conforme a GPU e o armazenamento. Esta imagem não oferece suporte a Secure Boot, ARM ou CPUs de 32 bits.
+2. Baixe os dois arquivos na mesma pasta e compare a soma da ISO com o valor de `SHA256SUMS`. No PowerShell, execute `Get-FileHash .\CrabOS-1.0-amd64.iso -Algorithm SHA256`. No Linux, use `sha256sum -c SHA256SUMS`.
+3. Faça backup. Grave a ISO como imagem em um pendrive vazio de 4 GB ou mais. **A gravação apaga o pendrive.** Inicie pelo USB e escolha **Try or install CrabOS**. Se a tela ficar preta, tente **Safe graphics**.
+4. Teste teclado, vídeo, rede, áudio e suspensão. O padrão é inglês americano (US). Abra **Install CrabOS** pela dock ou pela busca. Escolha idioma, região e teclado. Digite na área de teste antes de criar a senha.
+5. Confira o modelo e a capacidade do disco no resumo. **Erase disk apaga todos os arquivos do disco escolhido.** Após concluir, retire o pendrive ao reiniciar e instale as atualizações em **Software**.
+
+Para testar em uma VM, use um convidado Linux de 64 bits. Se o VirtualBox indicar `VERR_SVM_DISABLED`, verifique se a virtualização AMD-V/SVM está disponível no computador. A emulação por software pode ficar muito mais lenta.
+
+## 🛠️ Próximas metas
+
+Queremos medir o tempo de inicialização e o consumo de memória em PCs antigos, ampliar os testes em hardware físico e melhorar a experiência em telas pequenas. Para ajudar, envie o modelo do computador, a GPU, a quantidade de RAM e os passos para reproduzir o problema.
