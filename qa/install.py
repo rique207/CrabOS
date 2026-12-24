@@ -12,6 +12,14 @@ disk=Path(tmp.name)/'disk.qcow2'
 sp.run(["qemu-img","create","-f","qcow2",str(disk),"42G"],check=True)
 args="qemu-system-x86_64 -accel kvm -cpu host -smp 2 -m 4096 -nic none -display none -qmp unix:/tmp/crab-qmp,server=on,wait=off -monitor stdio -usb -device usb-tablet".split()
 args+=["-drive",f"file={disk},format=qcow2,if=virtio"]
+if mode=='bios':
+    import hashlib
+    for line in (Path(__file__).resolve().parents[1]/'gnome/icons.list').read_text().splitlines():
+        name,digest,url,_=line.split()
+        asset=Path(tmp.name)/(name+'.png')
+        sp.run(['curl','-fsS','--retry','2','--max-time','12',url,'-o',str(asset)],check=True)
+        assert hashlib.sha256(asset.read_bytes()).hexdigest()==digest
+        args+=['-fw_cfg',f'name=opt/coast/{name},file={asset}']
 if mode=='uefi':
     vars=Path(tmp.name)/'vars.fd'
     shutil.copyfile('/usr/share/OVMF/OVMF_VARS_4M.fd',vars)
@@ -92,11 +100,17 @@ try:
     key('alt-f2',2)
     type_text('crab-settings')
     key('ret',6)
-    shot('settings')
+    settings_words=shot('settings')
     pointer(16384,32767,False)
     time.sleep(1)
     shot('coast')
     pointer(16400,12000,False)
+    if mode=='bios':
+        pos=find(settings_words,'desktop')
+        if pos:
+            click(*pos)
+            shot('options')
+            key('alt-f4',2)
     key('alt-f4',2)
     key('meta_l',3)
     shot('bar')
