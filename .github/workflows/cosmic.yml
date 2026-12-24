@@ -13,7 +13,7 @@ jobs:
       - run: |
           curl -fsSL --retry 3 "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$GITHUB_SHA" | tar -xz --strip-components=1
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends debootstrap grub-efi-amd64-bin grub-common mtools syslinux-common squashfs-tools xorriso isolinux imagemagick
+          sudo apt-get install -y --no-install-recommends debootstrap grub-efi-amd64-bin grub-common mtools syslinux-common squashfs-tools xorriso isolinux imagemagick tesseract-ocr python3-pil qemu-system-x86 qemu-utils ovmf
       - uses: actions/cache@v4
         id: base
         with:
@@ -30,3 +30,18 @@ jobs:
           sudo chroot fs dpkg-query -W cosmic-session cosmic-files cosmic-edit cosmic-store cosmic-term cosmic-monitor avroshot
           sudo chroot fs sh -c 'command -v cosmic-settings; command -v start-cosmic'
           ls fs/usr/share/cosmic/
+      - run: sudo bash cosmic/image.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image
+          compression-level: 0
+          retention-days: 3
+          path: |
+            CrabOS-2.0-amd64.iso
+            SHA256SUMS
+      - run: sudo /usr/bin/python3 cosmic/boot.py uefi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: shots/*.jpg
