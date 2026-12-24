@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install CrabOS
+Name[pt]=Instalar CrabOS
+Exec=/usr/local/bin/crabos-install
+Icon=drive-harddisk
+Categories=System;Settings;
+StartupNotify=true

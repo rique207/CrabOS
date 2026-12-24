@@ -1,0 +1,6 @@
+[Plymouth Theme]
+Name=CrabOS
+ModuleName=script
+[script]
+ImageDir=/usr/share/plymouth/themes/crab
+ScriptFile=/usr/share/plymouth/themes/crab/crab.script

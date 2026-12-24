@@ -1,0 +1,40 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+share=fs/usr/share
+art=$share/crabos
+ext=$share/gnome-shell/extensions/coast@crabos
+mkdir -p "$ext" "$art" fs/etc/calamares fs/etc/skel/.config/gtk-4.0
+cp desktop/art/{Cove,Ember,Halo}.jpg gnome/{Night.png,cycle.xml} overlay/usr/share/crabos/crabos.png "$art/"
+python3 desktop/cursors.py fs
+cp gnome/{extension.js,metadata.json,stylesheet.css} "$ext/"
+install -Dm755 desktop/crabos-install fs/usr/local/bin/crabos-install
+install -Dm755 gnome/settings.py fs/usr/local/bin/crab-settings
+cp gnome/crab*.desktop "$share/applications/"
+rm -f "$share"/applications/calamares*.desktop fs/etc/xdg/autostart/calamares-desktop-icon.desktop
+cp -r calamares/. fs/etc/calamares/
+sed -i '/lpadmin\|scanner\|bluetooth\|floppy/d' fs/etc/calamares/modules/users.conf
+sed -i 's@rm -f @rm -f /usr/share/applications/crab-install.desktop /usr/local/bin/crabos-install @' fs/etc/calamares/modules/shellprocess.conf
+brand=fs/etc/calamares/branding/debian
+sed -i 's/0\.2/1.0/g' "$brand/branding.desc"
+convert "$art/Night.png" -thumbnail '460x245^' -gravity center -extent 460x245 "$brand/welcome.png"
+cp "$art/crabos.png" "$brand/debian-logo.png"
+cp "$art/crabos.png" "$brand/slide1.png"
+printf 'LANG=en_US.UTF-8\n' >fs/etc/default/locale
+printf 'XKBMODEL="pc105"\nXKBLAYOUT="us"\nXKBVARIANT=""\nXKBOPTIONS=""\n' >fs/etc/default/keyboard
+sed -i -E 's/^# *(en_US.UTF-8 UTF-8|pt_PT.UTF-8 UTF-8|pt_BR.UTF-8 UTF-8)$/\1/' fs/etc/locale.gen
+chroot fs locale-gen
+cp gnome/99_crab.gschema.override "$share/glib-2.0/schemas/"
+chroot fs glib-compile-schemas --strict /usr/share/glib-2.0/schemas
+cp gnome/gtk.css fs/etc/skel/.config/gtk-4.0/
+theme=$share/plymouth/themes/crab
+mkdir -p "$theme"
+cp gnome/crab.{plymouth,script} "$theme/"
+convert "$art/crabos.png" -resize 96x96 "$theme/logo.png"
+chroot fs plymouth-set-default-theme crab
+mkdir -p fs/etc/default/grub.d
+echo 'GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"' >fs/etc/default/grub.d/99-crab.cfg
+for cmd in grub-install calamares-install-debian unsquashfs gnome-shell; do chroot fs sh -c "command -v $cmd"; done
+chroot fs python3 -m py_compile /usr/local/bin/crab-settings
+test ! -e fs/usr/bin/xfce4-session
+test -e "$share/applications/firefox-esr.desktop"

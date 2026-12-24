@@ -1,0 +1,29 @@
+name: CrabOS GNOME
+on:
+  push:
+    branches: [main]
+    paths: ['gnome/**', '.github/workflows/gnome.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'rique207/CrabOS'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Fetch pinned revision
+        run: |
+          curl -fsSL --retry 3 "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$GITHUB_SHA" | tar -xz --strip-components=1
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends debootstrap grub-efi-amd64-bin grub-common mtools syslinux-common squashfs-tools xorriso isolinux imagemagick libx11-dev libxcursor-dev libxfixes-dev libxi-dev x11-apps librsvg2-bin xvfb xauth xdotool qemu-system-x86 qemu-utils
+      - name: Bootstrap Debian with GNOME
+        run: sudo bash gnome/base.sh
+      - run: sudo bash gnome/image.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image
+          compression-level: 0
+          retention-days: 4
+          path: |
+            CrabOS-1.0-amd64.iso
+            SHA256SUMS

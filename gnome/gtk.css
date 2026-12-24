@@ -1,0 +1,8 @@
+window.background.csd:not(.maximized):not(.fullscreen) { border-radius: 18px; }
+window.background.csd:backdrop { opacity: 0.97; }
+windowcontrols button.close image { background: #f66b62; }
+windowcontrols button.minimize image { background: #f7bd4b; }
+windowcontrols button.maximize image { background: #52be66; }
+windowcontrols button image { color: transparent; border-radius: 50%; min-width: 14px; min-height: 14px; padding: 0; }
+windowcontrols button:hover image { color: #242429; }
+.navigation-sidebar row:selected { background-color: #bf500b; color: white; }

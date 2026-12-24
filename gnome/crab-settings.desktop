@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Crab Settings
+Name[pt]=Definições do CrabOS
+Exec=/usr/local/bin/crab-settings
+Icon=preferences-system
+Categories=System;Settings;
+StartupNotify=true

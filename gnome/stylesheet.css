@@ -1,0 +1,7 @@
+#panel.coast-panel { background-color: rgba(42,43,48,0.86); border-radius: 0 0 14px 14px; height: 32px; }
+#panel.coast-panel .system-status-icon { icon-size: 16px; }
+.coast-title { spacing: 9px; padding: 0 16px; font-weight: 600; }
+.coast-dock { padding: 7px 10px; spacing: 4px; background-color: rgba(55,40,34,0.85); border: 1px solid rgba(255,148,72,0.91); border-radius: 22px; box-shadow: 0 5px 16px rgba(0,0,0,0.4); }
+.coast-app { padding: 6px; border-radius: 13px; border-bottom: 2px solid transparent; transition-duration: 140ms; }
+.coast-app:hover, .coast-app:focus { background-color: rgba(255,255,255,0.15); }
+.coast-app:active { background-color: rgba(255,128,60,0.38); }
