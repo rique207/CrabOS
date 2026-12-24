@@ -1,0 +1,47 @@
+name: Test Coast under headless Wayland
+on:
+  push:
+    paths: ['.github/workflows/wayland.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51597156756
+          name: package
+      - run: |
+          export DEBIAN_FRONTEND=noninteractive
+          sed -i 's/^Components: main$/Components: main non-free-firmware/' /etc/apt/sources.list.d/debian.sources
+          apt-get update -qq
+          apt-get install -y --no-install-recommends procps dbus-x11 dbus-user-session libgl1-mesa-dri grim fonts-cantarell adwaita-icon-theme libnotify-bin imagemagick ./Coast.deb
+          useradd -m tester
+          install -d -o tester /tmp/runtime
+          cat >/tmp/test <<'EOF'
+          set -ex
+          export XDG_RUNTIME_DIR=/tmp/runtime WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman XDG_SESSION_TYPE=wayland
+          /usr/lib/crabos/session &
+          sleep 6
+          export WAYLAND_DISPLAY=$(ls /tmp/runtime | grep '^wayland-[0-9]$' | head -1)
+          grim /tmp/desktop.png
+          crab-desktop --widgets &
+          sleep 3
+          grim /tmp/options.png
+          crab-desktop --search &
+          sleep 2
+          grim /tmp/search.png
+          pgrep -x coast
+          labwc -e
+          EOF
+          runuser -u tester -- sh -c 'cd /home/tester && dbus-run-session bash /tmp/test'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shell
+          path: /tmp/*.png
