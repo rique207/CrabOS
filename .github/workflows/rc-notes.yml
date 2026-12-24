@@ -1,0 +1,19 @@
+name: Candidate notes
+on:
+  push:
+    branches: [main]
+    paths: ['notes/rc*.md']
+permissions:
+  contents: write
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$GITHUB_SHA" | tar -xz --strip-components=1
+          for file in notes/rc*.md; do
+            tag=v0.2-$(basename "$file" .md)
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file "$file"
+          done
