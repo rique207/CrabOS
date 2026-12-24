@@ -15,7 +15,7 @@ jobs:
         run: |
           curl -fsSL --retry 3 "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$GITHUB_SHA" | tar -xz --strip-components=1
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends squashfs-tools xorriso isolinux imagemagick libx11-dev qemu-system-x86 qemu-utils
+          sudo apt-get install -y --no-install-recommends squashfs-tools xorriso isolinux imagemagick libx11-dev libxcursor-dev libxfixes-dev libxi-dev x11-apps librsvg2-bin xvfb xauth xdotool qemu-system-x86 qemu-utils
       - run: bash desktop/build.sh
       - name: Check desktop in an isolated guest
         run: |

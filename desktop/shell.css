@@ -30,3 +30,5 @@
 #shell switch:checked {background:#fe8b39; border-color:#ffa960;}
 #shell switch slider {background:#fafafa; min-width:18px; min-height:18px; border-radius:50%;box-shadow:0 1px 3px #000000;}
 #shell switch image {color:transparent;}
+
+#shell #picked { border:1px solid #ff984e;background:#41332c; }

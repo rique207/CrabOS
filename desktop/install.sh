@@ -26,6 +26,12 @@ install -m755 desktop/crabos-start fs/usr/local/bin/
 install -m644 desktop/shell.css "$art/"
 install -Dm644 desktop/gtk.css fs/etc/skel/.config/gtk-3.0/gtk.css
 python3 desktop/panel.py fs
+python3 desktop/cursors.py fs
+cc -O2 -Wall desktop/pointer.c -lX11 -lXcursor -lXfixes -lXi -o fs/usr/local/bin/crabos-pointer
+sed 's/CrabOS transparency/CrabOS pointer/;s/crabos-effects/crabos-pointer/' desktop/effects.desktop >fs/etc/xdg/autostart/crabos-pointer.desktop
+mkdir -p fs/etc/skel/.icons/default
+printf '[Icon Theme]\nInherits=CrabArrow\n' >fs/etc/skel/.icons/default/index.theme
+XCURSOR_PATH="$PWD/fs/usr/share/icons" xvfb-run -a bash desktop/test-pointer.sh
 cp "$art/Halo.jpg" "$art/ember.jpg"
 # New monitor fallback for Xfdesktop, including its stock symlinks.
 for file in fs/usr/share/backgrounds/xfce/xfce-x*.{png,jpg,svg} fs/usr/share/backgrounds/xfce/xfce*.svg fs/usr/share/xfce4/backdrops/xfce*.{png,jpg,svg}; do

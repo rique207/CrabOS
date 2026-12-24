@@ -48,5 +48,12 @@ for name,section,settings in [
     ch=channel(name)
     sec=prop(ch,section)
     for k,v in settings.items():prop(sec,k,v)
-    if name=="xsettings":prop(prop(ch,"Gtk"),"FontName","Cantarell 10")
+    if name=="xsettings":
+        prop(prop(ch,"Gtk"),"FontName","Cantarell 10")
+        mouse=ch.find("./property[@name='Gtk']")
+        prop(mouse,"CursorThemeName","CrabArrow")
+        prop(mouse,"CursorThemeSize",32)
+        pointer=prop(ch,"Mouse")
+        prop(pointer,"CursorThemeName","CrabArrow")
+        prop(pointer,"CursorThemeSize",32)
     save(ch)

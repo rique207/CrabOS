@@ -198,6 +198,42 @@ def preferences():
     toggle.set_active(not (Path.home()/".config/crabos-opaque").exists())
     toggle.connect("notify::active",lambda sw,*_:run("crabos-effects "+("on" if sw.get_active() else "off"),True))
     put(design,item("screen","Display and scaling","xfce4-display-settings"))
+    cursor=page("CrabArrow","Pointer","Choose a pointer style")
+    pref=Path.home()/".config/crabos-pointer"
+    values=pref.read_text().split() if pref.exists() else ["0","1"]
+    selected=values[0:1]==["1"]
+    grow=Gtk.Switch()
+    grow.set_active(values[1:2]!=["0"])
+    options=put(cursor,box())
+    choices={}
+    def highlight():
+        for key,b in choices.items():
+            b.set_name("picked" if key==selected else "row")
+    def change(dot):
+        nonlocal selected
+        selected=dot
+        theme="CrabDot" if dot else "CrabArrow"
+        pref.write_text(f"{int(dot)} {int(grow.get_active())}")
+        default=Path.home()/".icons/default/index.theme"
+        if default.exists() and "Inherits=Crab" in default.read_text():
+            default.write_text("[Icon Theme]\nInherits="+theme+"\n")
+        for channel in ("Gtk","Mouse"):
+            sp.run(["xfconf-query","-c","xsettings","-p","/"+channel+"/CursorThemeName","-s",theme])
+        run("crabos-pointer refresh")
+        highlight()
+    for dot,style,name in [(False,"CrabArrow","Rounded arrow"),(True,"CrabDot","Dot")]:
+        col=box(True,10)
+        put(col,image(style,48))
+        title=put(col,label(name))
+        title.set_xalign(.5)
+        choices[dot]=put(options,button(col,lambda d=dot:change(d)),True)
+    highlight()
+    row=put(cursor,box())
+    put(row,label("Shake to find pointer"),True)
+    put(row,grow)
+    grow.connect("notify::active",lambda *_:change(selected))
+    put(cursor,label("Move quickly back and forth to enlarge the pointer.","muted"))
+    put(cursor,label("Some apps use their own cursor or need reopening.","muted"))
     energy=page("power","Power","Available profiles depend on your hardware.")
     for name,profile in [("Balanced","balanced"),("Energy saver","power-saver"),("Performance","performance")]:
         put(energy,item("power",name,"powerprofilesctl set "+profile,check=True))
@@ -212,7 +248,7 @@ def preferences():
     put(rail,box(),True)
     put(rail,status)
     window.show_all()
-    select("Personalize" if "--wall" in sys.argv else "Overview")
+    select("Pointer" if "--pointer" in sys.argv else "Personalize" if "--wall" in sys.argv else "Overview")
 status=label("","muted")
 if menu: display_menu()
 else: preferences()
