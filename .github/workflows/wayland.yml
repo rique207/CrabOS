@@ -31,19 +31,26 @@ jobs:
           gsettings set org.gnome.desktop.interface accent-color orange
           /usr/lib/crabos/session &
           pid=$!
-          sleep 18
+          for i in $(seq 1 90); do
+            test ! -f ~/.local/share/icons/CoastPersonal/.coast12 || break
+            sleep 1
+          done
+          gsettings get org.gnome.desktop.interface icon-theme
+          sleep 7
           export WAYLAND_DISPLAY=$(ls /tmp/runtime | grep '^wayland-[0-9]$' | head -1)
           grim /tmp/desktop.png
           crab-desktop --widgets &
           sleep 3
           grim /tmp/options.png
+          wlrctl pointer move 540 1200
+          sleep 1
+          grim /tmp/prefs.png
           crab-desktop --search &
           sleep 2
           grim /tmp/search.png
           pgrep -x coast
           pgrep -x mako
           test $(find ~/.local/share/icons/CoastPersonal/scalable -name '*.png' | wc -l) = 12
-          wlrctl pointer move 540 1200
           sleep 1
           grim /tmp/dock.png
           ls -l ~/.local/share/icons/CoastPersonal/scalable
