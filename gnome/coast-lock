@@ -1,7 +1,9 @@
 #!/bin/bash
 set -eu
+if [ -e /run/live/medium ]; then notify-send 'CrabOS' 'Locking requires an installed user account.'; exit; fi
 exec 8>"$XDG_RUNTIME_DIR/coast-lock"
 flock -n 8 || exit 0
-paplay /usr/share/crabos/lock.wav || true
+paplay /usr/share/crabos/lock.wav &
+if [ "${1:-}" = --sleep ]; then exec swaylock -f -i /usr/share/crabos/Night.png --ring-color ff872b; fi
 swaylock -i /usr/share/crabos/Night.png --indicator-radius 56 --ring-color ff872b --inside-color 191921bd --key-hl-color ffc271
 paplay /usr/share/crabos/unlock.wav || true
