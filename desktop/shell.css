@@ -9,7 +9,7 @@
 #shell #row {background:#2c303a;border-color:#393d47;padding:10px 14px;}
 #shell #tile {padding:10px 6px;}
 #shell button:hover, #shell #tile:hover,#shell #row:hover,#shell #small:hover {background:#414551;}
-#shell #nav:focus {background:#393638;border-left:3px solid #ff913d;}
+#shell #nav.active {background:#393638;border-left:3px solid #ff913d;}
 #shell #primary {background:linear-gradient(#ffab58,#ff812e);color:#25190f;font-weight:bold;}
 #shell #primary:hover {background:#ffb364;}
 #shell entry {background:#14171d;color:white;border:1px solid #434651;border-bottom:2px solid #ff913d;border-radius:9px;padding:7px 12px;}
@@ -25,3 +25,8 @@
 #shell.start #pin:hover, #shell.start #small:hover, #shell.start #action:hover {background:rgba(255,255,255,.15);}
 #shell.start #arrow {color:#d4c9d2;font-size:18px;}
 #shell.start entry {background:rgba(10,11,18,.48);border-color:rgba(255,255,255,.1);border-bottom-color:#ff8b38;}
+
+#shell switch {background:#494e59; border:1px solid #676d78; border-radius:14px; padding:2px; min-width:40px; min-height:19px;}
+#shell switch:checked {background:#fe8b39; border-color:#ffa960;}
+#shell switch slider {background:#fafafa; min-width:18px; min-height:18px; border-radius:50%;box-shadow:0 1px 3px #000000;}
+#shell switch image {color:transparent;}

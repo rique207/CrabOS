@@ -157,6 +157,13 @@ def preferences():
     put(rail,label("Settings","title"))
     stack=put(root,Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE,transition_duration=120),True)
     stack.set_size_request(472,410)
+    pages={}
+    def select(name):
+        stack.set_visible_child_name(name)
+        for key,b in pages.items():
+            context=b.get_style_context()
+            if key==name: context.add_class("active")
+            else: context.remove_class("active")
     def page(icon,name,desc):
         content=box(True,9)
         content.set_border_width(22)
@@ -166,7 +173,7 @@ def preferences():
         nav=box(False,10)
         put(nav,image(icon,22))
         put(nav,label(name),True)
-        put(rail,button(nav,lambda:stack.set_visible_child_name(name),"nav"))
+        pages[name]=put(rail,button(nav,lambda:select(name),"nav"))
         return content
     home=page("screen","Overview","CrabOS   /   Debian 13   /   64-bit")
     put(home,Gtk.Image.new_from_file(str(ROOT/"banner.jpg")))
@@ -205,7 +212,7 @@ def preferences():
     put(rail,box(),True)
     put(rail,status)
     window.show_all()
-    stack.set_visible_child_name("Personalize" if "--wall" in sys.argv else "Overview")
+    select("Personalize" if "--wall" in sys.argv else "Overview")
 status=label("","muted")
 if menu: display_menu()
 else: preferences()

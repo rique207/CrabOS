@@ -26,7 +26,7 @@ plugins=prop(panel,"plugins")
 def plugin(n,kind,**opts):
     node=prop(plugins,"plugin-"+str(n),kind)
     for k,v in opts.items():prop(node,k.replace("_","-"),v)
-plugin(14,"separator",expand=False,style=0)
+plugin(14,"clock",mode=2,digital_layout=3,digital_time_format="%a, %b %d",digital_date_format="%a, %b %d")
 plugin(1,"separator",expand=True,style=0)
 for i,(icon,name,cmd) in enumerate([("grid","Start","crabos --start"),("search","Search","xfce4-appfinder"),("files","Files","thunar"),("web","Browser","firefox-esr"),("store","Software","synaptic-pkexec"),("settings","Settings","crabos"),("notes","Notes","mousepad")],2):
     target=config/"panel"/("launcher-"+str(i))
@@ -39,7 +39,7 @@ plugin(9,"tasklist",show_labels=False,grouping=1,flat_buttons=True)
 plugin(10,"separator",expand=True,style=0)
 plugin(11,"systray",icon_size=18,square_icons=True)
 plugin(12,"pulseaudio")
-plugin(13,"clock",mode=2,digital_layout=1,digital_time_format="%H:%M",digital_date_format="%b %d")
+plugin(13,"clock",mode=2,digital_layout=3,digital_time_format="%H:%M",digital_date_format="%b %d")
 save(panel)
 for name,section,settings in [
  ("xsettings","Net",{"ThemeName":"Arc-Dark","IconThemeName":"Papirus-Dark"}),

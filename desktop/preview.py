@@ -1,10 +1,29 @@
+import json, socket
 import subprocess as sp, time
 sp.run("qemu-img create -f qcow2 /tmp/empty.qcow2 40G".split(),check=True)
-vm=sp.Popen("qemu-system-x86_64 -accel kvm -cpu host -smp 2 -m 3500 -drive file=/tmp/empty.qcow2,if=virtio,format=qcow2 -boot once=d -usb -device usb-tablet -nic none -display none -monitor stdio -cdrom CrabOS-0.2-amd64.iso".split(),stdin=sp.PIPE,stdout=sp.DEVNULL,text=True)
+vm=sp.Popen("qemu-system-x86_64 -accel kvm -cpu host -smp 2 -m 3500 -drive file=/tmp/empty.qcow2,if=virtio,format=qcow2 -boot once=d -usb -device usb-tablet -nic none -display none -qmp unix:/tmp/crab-qmp,server=on,wait=off -monitor stdio -cdrom CrabOS-0.2-amd64.iso".split(),stdin=sp.PIPE,stdout=sp.DEVNULL,text=True)
 def cmd(s,delay=.2):
     vm.stdin.write(s+"\n")
     vm.stdin.flush()
     time.sleep(delay)
+def pointer(x,y):
+    with socket.socket(socket.AF_UNIX) as sock:
+        sock.connect('/tmp/crab-qmp')
+        reader=sock.makefile('rb')
+        reader.readline()
+        def execute(op,**kw):
+            sock.sendall((json.dumps({"execute":op,"arguments":kw})+"\n").encode())
+            while True:
+                result=json.loads(reader.readline())
+                if "error" in result: raise RuntimeError(result)
+                if "return" in result: return result["return"]
+        execute('qmp_capabilities')
+        execute('input-send-event',events=[{"type":"abs","data":{"axis":a,"value":v}} for a,v in [('x',x),('y',y)]])
+        time.sleep(.2)
+        for down in (True,False):
+            execute('input-send-event',events=[{"type":"btn","data":{"button":"left","down":down}}])
+            time.sleep(.12)
+
 def shot(name):
     cmd("screendump /tmp/screen.ppm",1)
     sp.run(["convert","/tmp/screen.ppm",name+".jpg"],check=True)
@@ -30,9 +49,8 @@ try:
     time.sleep(10)
     shot("setup")
     for step in ["location","keyboard","partitions"]:
-        cmd("mouse_move 25900 27670")
-        cmd("mouse_button 1")
-        cmd("mouse_button 0",2)
+        pointer(25900,27670)
+        time.sleep(2)
         shot(step)
 finally:
     vm.terminate()
