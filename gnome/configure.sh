@@ -20,8 +20,8 @@ for pair in org.gnome.Nautilus:files org.gnome.Software:software org.gnome.Conso
   sed -i "s/^Icon=.*/Icon=coast-${pair#*:}/" "$share/applications/${pair%:*}.desktop"
 done
 chroot fs gtk-update-icon-cache -f /usr/share/icons/hicolor
-python3 desktop/cursors.py fs
-cp gnome/{extension.js,metadata.json,stylesheet.css} "$ext/"
+gnome/target/release/cursors
+cp gnome/{extension.js,widgets.js,metadata.json,stylesheet.css} "$ext/"
 install -Dm755 desktop/crabos-install fs/usr/local/bin/crabos-install
 install -Dm755 gnome/target/release/crab-desktop fs/usr/local/bin/crab-settings
 cp gnome/crab*.desktop "$share/applications/"

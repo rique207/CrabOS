@@ -1,7 +1,19 @@
-#panel.coast-panel { background-color: rgba(42,43,48,0.86); border-radius: 0 0 14px 14px; height: 32px; }
-#panel.coast-panel .system-status-icon { icon-size: 16px; }
-.coast-title { spacing: 9px; padding: 0 16px; font-weight: 600; }
-.coast-dock { padding: 7px 10px; spacing: 4px; background-color: rgba(55,40,34,0.85); border: 1px solid rgba(255,148,72,0.91); border-radius: 22px; box-shadow: 0 5px 16px rgba(0,0,0,0.4); }
-.coast-app { padding: 6px; border-radius: 13px; border-bottom: 2px solid transparent; transition-duration: 140ms; }
-.coast-app:hover, .coast-app:focus { background-color: rgba(255,255,255,0.15); }
-.coast-app:active { background-color: rgba(255,128,60,0.38); }
+#panel.coast-panel {background-color:rgba(38,39,46,0.82);border-radius:0 0 18px 18px;border:1px solid rgba(255,255,255,.16);height:34px;font-weight:500;}
+#panel.coast-panel .system-status-icon {icon-size:16px;}
+.coast-title {spacing:10px;padding:0 20px;font-size:15px;}
+.coast-card,.coast-dock {background-color:rgba(39,40,47,.80);border:1px solid rgba(255,255,255,.24);border-radius:22px;box-shadow:0 7px 22px rgba(0,0,0,.24);color:white;}
+.coast-dock {padding:10px 20px;spacing:9px;border-radius:29px;}
+.coast-app {padding:8px 11px 10px;border-radius:15px;border-bottom:3px solid transparent;transition-duration:145ms;}
+.coast-app:hover,.coast-app:focus {background-color:rgba(255,255,255,.09);}
+.coast-app:active {background-color:rgba(255,130,55,.24);}
+.widgets {spacing:15px;width:195px;}
+.coast-card {padding:12px;border-radius:19px;}
+.month,.stat-title {font-size:15px;font-weight:500;spacing:4px;padding-bottom:7px;}
+.month-button {border-radius:9px;background-color:rgba(255,255,255,.09);width:22px;height:21px;}
+.month-button:hover {background-color:#f87508;}
+.day {width:24px;height:21px;text-align:center;font-size:12px;}
+.today {background-color:#fa7200;color:white;border-radius:11px;}
+.outside {color:#8e8f96;}
+.weekday {color:#dedee4;}
+.stat {font-size:12px;padding-top:3px;}
+.coast-line {height:38px;}
