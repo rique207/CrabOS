@@ -1,0 +1,12 @@
+window.coast {background:transparent;color:#fff;}
+.bar,.tile,.dock {background:rgba(32,33,40,.84);border:1px solid rgba(255,255,255,.21);border-radius:22px;padding:12px;}
+.bar {border-radius:0 0 17px 17px;padding:1px 14px;min-height:34px;}
+.coast button {background:transparent;color:inherit;box-shadow:none;border:none;padding:4px 8px;border-radius:12px;transition:background-color 170ms;}
+.coast button:hover {background-color:rgba(170,170,180,.2);}
+.dock {padding:9px 16px;margin-bottom:8px;border-radius:26px;}
+.dock button {padding:6px;transition:transform 180ms ease-out;}
+.dock button:hover {transform:translateY(-5px) scale(1.11);}
+.tile calendar {background:transparent;color:white;font-size:12px;border:0;}
+.tile calendar:selected {background:@accent_bg_color;}
+.tile calendar label {min-height:19px;min-width:22px;}
+.tile calendar header {background:transparent;color:white;}

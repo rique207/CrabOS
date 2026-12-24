@@ -1,5 +1,5 @@
 use gtk::{gio,glib,prelude::*, Align, Box as Row, Button, Label, Orientation::{Horizontal,Vertical}, Application, ApplicationWindow};
-use std::{process::Command,rc::Rc,cell::Cell,time::Duration};
+use std::{process::Command,};
 
 fn icon(name:&str,size:i32)->gtk::Image {
     let i=gtk::Image::from_icon_name(name);
@@ -11,19 +11,6 @@ fn label(text:&str)->Label {
     l.set_hexpand(true);
     l.set_xalign(0.);
     l
-}
-fn launch(bin:&str,args:&[&str]){
-    match Command::new(bin).args(args).spawn(){
-        Ok(mut child)=>{std::thread::spawn(move ||{let _=child.wait();});},
-        Err(e)=>eprintln!("{bin}: {e}"),
-    }
-}
-fn toggle(value:bool, change:impl Fn(bool)+'static)->gtk::Switch {
-    let s=gtk::Switch::new();
-    s.set_valign(Align::Center);
-    s.set_active(value);
-    s.connect_active_notify(move |s|change(s.is_active()));
-    s
 }
 fn card(parent:&Row,title:&str,image:&str,control:&impl IsA<gtk::Widget>){
     let r=Row::new(Horizontal,15);
@@ -88,142 +75,55 @@ fn desktop_options(win:&ApplicationWindow) {
     col.append(&actions);
     col.append(&status);
     dialog.set_child(Some(&col));
-    dialog.present();
+    dialog.set_application(win.application().as_ref());dialog.present();
 }
 
-fn settings(win:&ApplicationWindow) {
-    let prefs=gio::Settings::new("org.gnome.desktop.interface");
-    let root=Row::new(Horizontal,0);
-    let nav=Row::new(Vertical,3);
-    nav.add_css_class("rail");
-    nav.set_width_request(214);
-    let filter=gtk::Entry::new();
-    filter.set_width_chars(12);
-    filter.set_max_width_chars(18);
-    filter.set_icon_from_icon_name(gtk::EntryIconPosition::Primary,Some("system-search-symbolic"));
-    filter.set_placeholder_text(Some("Search"));
-    nav.append(&filter);
-    for (name,img,panel) in [
-        ("System","computer","system"),("Display","video-display","display"),
-        ("Personalization","applications-graphics",""),("Desktop","user-desktop","widgets"),("Network","network-wireless","network"),
-        ("Bluetooth","bluetooth","bluetooth"),("Accounts","avatar-default","user-accounts"),
-        ("Applications","view-grid","applications"),("Keyboard","input-keyboard","keyboard"),
-        ("System Update","view-refresh","updates"),("All Settings","preferences-system","all")] {
-        let b=Button::new();
-        let row=Row::new(Horizontal,14);
-        row.append(&icon(&format!("{img}-symbolic"),20));
-        row.append(&label(name));
-        b.set_child(Some(&row));
-        if panel.is_empty(){b.add_css_class("current");}
-        let entry=filter.downgrade();
-        let parent=win.downgrade();
-        b.connect_clicked(move |_| match panel {
-            "widgets"=>if let Some(window)=parent.upgrade(){desktop_options(&window)},
-            ""=>if let Some(e)=entry.upgrade(){e.set_text("")},
-            "updates"=>launch("gnome-software",&["--mode=updates"]),
-            "all"=>launch("gnome-control-center",&[]),
-            _=>launch("gnome-control-center",&[panel])
-        });
-        nav.append(&b);
-        let weak=b.downgrade();
-        filter.connect_changed(move |e|if let Some(b)=weak.upgrade(){
-            b.set_visible(name.to_lowercase().contains(&e.text().to_lowercase()));
-        });
-    }
-    root.append(&nav);
-    let body=Row::new(Vertical,6);
-    body.add_css_class("body");
-    body.set_hexpand(true);
-    let header=gtk::WindowHandle::new();
-    let title=gtk::CenterBox::new();
+fn updates(win:&ApplicationWindow) {
+    win.set_default_size(565,350);
+    let col=Row::new(Vertical,14);
+    col.add_css_class("options");
+    let title=label("CrabOS 1.2 · Software Update");
     title.add_css_class("title-strip");
-    let heading=Label::new(Some("Settings"));
-    heading.set_margin_end(224);
-    title.set_center_widget(Some(&heading));
-    let controls=gtk::WindowControls::new(gtk::PackType::End);
-    controls.set_decoration_layout(Some(":minimize,maximize,close"));
-    title.set_end_widget(Some(&controls));
-    header.set_child(Some(&title));
-    body.append(&header);
-    let p=prefs.clone();
-    card(&body,"Dark theme","weather-clear-night-symbolic",&toggle(p.string("color-scheme")=="prefer-dark",move |active|{
-        let _=p.set_string("color-scheme",if active{"prefer-dark"}else{"default"});
-    }));
-    let colors=["orange","blue","teal","green","yellow","red","pink","purple","slate"];
-    let picker=gtk::MenuButton::new();
-    picker.set_width_request(170);
-    picker.add_css_class("swatch");
-    picker.add_css_class(&prefs.string("accent-color"));
-    let menu=gtk::Popover::new();
-    let choices=Row::new(Horizontal,4);
-    for c in colors {
-        let b=Button::new();
-        b.add_css_class(c);
-        b.set_tooltip_text(Some(c));
-        let p=prefs.clone();
-        let weak=picker.downgrade();
-        b.connect_clicked(move |_|if let Some(picker)=weak.upgrade(){
-            picker.remove_css_class(&p.string("accent-color"));
-            if p.set_string("accent-color",c).is_ok(){picker.add_css_class(c);}
-            picker.popdown();
-        });
-        choices.append(&b);
-    }
-    menu.set_child(Some(&choices));
-    picker.set_popover(Some(&menu));
-    card(&body,"Colors","applications-graphics-symbolic",&picker);
-    let reset=Button::new();
-    let thumb=gtk::Picture::for_filename("/usr/share/crabos/thumb.png");
-    thumb.set_size_request(70,38);
-    reset.set_child(Some(&thumb));
-    reset.add_css_class("preview");
-    reset.set_tooltip_text(Some("Restore the Coast wallpaper"));
-    reset.connect_clicked(|_|{
-        let bg=gio::Settings::new("org.gnome.desktop.background");
-        for key in ["picture-uri","picture-uri-dark"]{
-            let _=bg.set_string(key,"file:///usr/share/crabos/Night.png");
-        }
-    });
-    card(&body,"Wallpaper","image-x-generic-symbolic",&reset);
-    let font=gtk::FontButton::new();
-    font.set_font(&prefs.string("font-name"));
-    let p=prefs.clone();
-    font.connect_font_set(move |f|if let Some(name)=f.font(){let _=p.set_string("font-name",&name);});
-    card(&body,"Font","font-x-generic-symbolic",&font);
-    let cursor=gtk::DropDown::from_strings(&["Arrow","Dot","Classic"]);
-    let themes=["CrabArrow","CrabDot","Adwaita"];
-    cursor.set_selected(themes.iter().position(|v|prefs.string("cursor-theme")==*v).unwrap_or(0) as u32);
-    let p=prefs.clone();
-    cursor.connect_selected_notify(move |c|if let Some(v)=themes.get(c.selected() as usize){let _=p.set_string("cursor-theme",v);});
-    card(&body,"Pointer","input-mouse-symbolic",&cursor);
-    for (title,key,img) in [("Shake to find pointer","locate-pointer","find-location-symbolic"),("Animations","enable-animations","media-playback-start-symbolic")]{
-        let p=prefs.clone();
-        card(&body,title,img,&toggle(p.boolean(key),move |value|{let _=p.set_boolean(key,value);}));
-    }
-    let sound=gtk::Scale::with_range(Horizontal,0.,100.,1.);
-    sound.set_width_request(205);
-    if let Some(level)=Command::new("wpctl").args(["get-volume","@DEFAULT_AUDIO_SINK@"]).output().ok()
-        .and_then(|o|String::from_utf8_lossy(&o.stdout).split_whitespace().nth(1)?.parse::<f64>().ok()){
-        sound.set_value(level*100.);
-        let pending=Rc::new(Cell::new(false));
-        sound.connect_value_changed(move |s|{
-            if pending.replace(true){return}
-            let pending=pending.clone();
-            let slider=s.clone();
-            glib::timeout_add_local_once(Duration::from_millis(70),move ||{
-                pending.set(false);
-                launch("wpctl",&["set-volume","@DEFAULT_AUDIO_SINK@",&format!("{:.0}%",slider.value())]);
+    col.append(&title);
+    let status=label("Checking for updates…");
+    status.set_wrap(true);
+    status.set_selectable(true);
+    col.append(&status);
+    for (name,mode) in [("Check again","check"),("Install system updates","install"),("Update Flatpak apps","flatpak")] {
+        let button=Button::with_label(name);
+        if mode=="install"{button.add_css_class("current");}
+        let msg=status.clone();
+        let container=col.downgrade();
+        button.connect_clicked(move |_| {
+            let Some(view)=container.upgrade() else{return};
+            view.set_sensitive(false);
+            msg.set_text("Working… Keep this window open.");
+            let text=msg.clone();
+            glib::MainContext::default().spawn_local(async move{
+                let args:Vec<&str>=match mode {
+                    "install"=>vec!["pkexec","/usr/lib/crabos/update","install"],
+                    "flatpak"=>vec!["flatpak","update","--system","--noninteractive"],
+                    _=>vec!["/usr/lib/crabos/update","check"]
+                };
+                let cmd:Vec<_>=args.iter().map(std::ffi::OsStr::new).collect();
+                match gio::Subprocess::newv(&cmd,gio::SubprocessFlags::STDOUT_PIPE|gio::SubprocessFlags::STDERR_MERGE){
+                    Ok(p)=>{
+                        let result=p.communicate_utf8_future(None).await;
+                        let out=result.ok().and_then(|v|v.0).unwrap_or_default();
+                        let lines=out.lines().rev().take(5).collect::<Vec<_>>().into_iter().rev().collect::<Vec<_>>().join("\n");
+                        text.set_text(&format!("{}\n{}",if !p.is_successful(){"Update failed or cancelled."}else if mode=="check"{"Update status"}else{"Finished. Restart after system updates."},lines));
+                    },
+                    Err(e)=>text.set_text(&e.to_string())
+                }
+                view.set_sensitive(true);
             });
         });
-        card(&body,"Volume","audio-volume-high-symbolic",&sound);
-    }else{
-        let b=Button::with_label("Sound settings");
-        b.connect_clicked(|_|launch("gnome-control-center",&["sound"]));
-        card(&body,"Sound","audio-volume-high-symbolic",&b);
+        col.append(&button);
+        if mode=="check"{button.emit_clicked();}
     }
-    root.append(&body);
-    win.set_default_size(808,484);
-    win.set_child(Some(&root));
+    let link=gtk::LinkButton::with_label("https://github.com/rique207/CrabOS/releases","CrabOS releases");
+    col.append(&link);
+    win.set_child(Some(&col));
     win.add_css_class("settings");
 }
 fn search(win:&ApplicationWindow) {
@@ -304,21 +204,106 @@ fn search(win:&ApplicationWindow) {
     win.connect_is_active_notify(|w|if !w.is_active(){w.close()});
 }
 
+fn files(win:&ApplicationWindow){
+    let pane=Row::new(Vertical,8);
+    let list=gtk::ListBox::new();
+    let path=gtk::Entry::new();
+    pane.append(&path);
+    let scroll=gtk::ScrolledWindow::builder().vexpand(true).child(&list).build();
+    pane.append(&scroll);
+    let entries=std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    let data=entries.clone();
+    let rows=list.clone();
+    let status=Label::new(None);
+    pane.append(&status);
+    let msg=status.clone();
+    path.connect_activate(move |e|{
+        let root=std::path::PathBuf::from(e.text().as_str());
+        let Ok(dir)=std::fs::read_dir(&root) else{msg.set_text("Cannot open this folder");return};
+        while let Some(c)=rows.first_child(){rows.remove(&c);}
+        let mut paths=data.borrow_mut(); paths.clear();
+        paths.extend(dir.flatten().map(|d|d.path()).filter(|p|!p.file_name().unwrap().to_string_lossy().starts_with('.')));
+        paths.sort_by_key(|p|(!p.is_dir(),p.clone()));
+        msg.set_text(&format!("{} items",paths.len()));
+        if let Some(parent)=root.parent(){paths.insert(0,parent.to_path_buf());}
+        for p in paths.iter(){
+            let row=Row::new(Horizontal,12);
+            row.append(&icon(if p.is_dir(){"folder"}else{"text-x-generic"},25));
+            row.append(&label(if Some(p.as_path())==root.parent(){".."}else{p.file_name().and_then(|n|n.to_str()).unwrap_or("File")}));
+            rows.append(&row);
+        }
+    });
+    let field=path.clone();
+    list.connect_row_activated(move |_,row|{
+        let p=entries.borrow()[row.index() as usize].clone();
+        if p.is_dir(){field.set_text(&p.to_string_lossy());field.emit_activate();}
+        else if let Err(e)=gio::AppInfo::launch_default_for_uri(&gio::File::for_path(p).uri(),None::<&gio::AppLaunchContext>){status.set_text(&e.to_string());}
+    });
+    path.set_text(&glib::home_dir().to_string_lossy());
+    path.emit_activate();
+    win.set_child(Some(&pane));
+}
+fn editor(win:&ApplicationWindow){
+    let pane=Row::new(Vertical,8);
+    let view=gtk::TextView::new();
+    let buffer=view.buffer();
+    let tools=Row::new(Horizontal,8);
+    let status=label("New document");
+    for save in [false,true]{
+        let b=Button::with_label(if save{"Save As"}else{"Open"});
+        let parent=win.downgrade();
+        let buf=buffer.clone();
+        let msg=status.clone();
+        b.connect_clicked(move |_|{
+            let Some(parent)=parent.upgrade() else{return};
+            let dialog=gtk::FileChooserNative::new(None,Some(&parent),if save{gtk::FileChooserAction::Save}else{gtk::FileChooserAction::Open},None,None);
+            let buf=buf.clone();let msg=msg.clone();
+            dialog.connect_response(move |d,res|{
+                if res!=gtk::ResponseType::Accept{return}
+                if let Some(path)=d.file().and_then(|f|f.path()){
+                    let result=if save {
+                        let text=buf.text(&buf.start_iter(),&buf.end_iter(),true);
+                        gio::File::for_path(&path).replace_contents(text.as_bytes(),None,false,gio::FileCreateFlags::NONE,gio::Cancellable::NONE).map(|_|()).map_err(|e|e.to_string())
+                    }else if buf.is_modified(){Err("Save the current document first".into())}
+                    else{std::fs::read_to_string(&path).map(|s|buf.set_text(&s)).map_err(|e|e.to_string())};
+                    match result{Ok(())=>{buf.set_modified(false);msg.set_text(&path.to_string_lossy());},Err(e)=>msg.set_text(&e)}
+                }
+            });
+            dialog.show();
+        });
+        tools.append(&b);
+    }
+    tools.append(&status);pane.append(&tools);
+    pane.append(&gtk::ScrolledWindow::builder().vexpand(true).child(&view).build());
+    win.connect_close_request(move |win|{
+        if !buffer.is_modified(){return glib::Propagation::Proceed}
+        let d=gtk::MessageDialog::builder().transient_for(win).modal(true).text("Discard unsaved changes?").buttons(gtk::ButtonsType::YesNo).build();
+        let weak=win.downgrade();
+        d.connect_response(move |d,r|{d.close();if r==gtk::ResponseType::Yes{if let Some(w)=weak.upgrade(){w.destroy();}}});
+        d.present();glib::Propagation::Stop
+    });
+    win.set_child(Some(&pane));
+}
 fn main(){
     let find=std::env::args().any(|a|a=="--search");
     let check=std::env::args().any(|a|a=="--check");
-    let app=Application::builder().application_id(if find{"org.crabos.Search"}else{"org.crabos.Settings"}).build();
+    let widgets=std::env::args().any(|a|a=="--widgets");
+    let mode=std::env::args().nth(1).unwrap_or_default();
+    let app=Application::builder().application_id(if find{"org.crabos.Search"}else if widgets{"org.crabos.Widgets"}else if mode=="--files"{"org.crabos.Files"}else if mode=="--editor"{"org.crabos.Editor"}else{"org.crabos.Updates"}).build();
     app.connect_activate(move |app|{
         if let Some(existing)=app.active_window(){existing.present();return}
         let style=gtk::CssProvider::new();
         style.load_from_data(include_str!("../glass.css"));
         gtk::style_context_add_provider_for_display(&gtk::gdk::Display::default().unwrap(),&style,800);
-        let win=ApplicationWindow::builder().application(app).title(if find{"Search apps"}else{"Settings"}).build();
+        let win=ApplicationWindow::builder().application(app).title(if find{"Search apps"}else{"Software Update"}).build();
         if find{search(&win)}else{
-            let spacer=Row::new(Horizontal,0);
-            spacer.set_visible(false);
-            win.set_titlebar(Some(&spacer));
-            settings(&win)
+            if widgets {desktop_options(&win);return;}
+            win.set_default_size(720,480);
+            match mode.as_str(){
+                "--files"=>{win.set_title(Some("Files"));files(&win)},
+                "--editor"=>{win.set_title(Some("Editor"));editor(&win)},
+                _=>updates(&win)
+            }
         }
         let animate=!check && gio::Settings::new("org.gnome.desktop.interface").boolean("enable-animations");
         if animate {
@@ -333,5 +318,5 @@ fn main(){
         win.present();
         if check{win.close();}
     });
-    app.run_with_args(&["crab-settings"]);
+    app.run_with_args(&["crab-desktop"]);
 }
