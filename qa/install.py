@@ -1,3 +1,4 @@
+import json, socket
 """Exercise Calamares with a new virtual disk. No host device passthrough."""
 import subprocess as sp, time, sys, shutil, tempfile, secrets, csv, io, re
 from pathlib import Path
@@ -9,7 +10,7 @@ snap.mkdir(exist_ok=True)
 tmp=tempfile.TemporaryDirectory()
 disk=Path(tmp.name)/'disk.qcow2'
 sp.run(["qemu-img","create","-f","qcow2",str(disk),"42G"],check=True)
-args="qemu-system-x86_64 -accel kvm -cpu host -smp 2 -m 4096 -nic none -display none -monitor stdio -usb -device usb-tablet".split()
+args="qemu-system-x86_64 -accel kvm -cpu host -smp 2 -m 4096 -nic none -display none -qmp unix:/tmp/crab-qmp,server=on,wait=off -monitor stdio -usb -device usb-tablet".split()
 args+=["-drive",f"file={disk},format=qcow2,if=virtio"]
 if mode=='uefi':
     vars=Path(tmp.name)/'vars.fd'
@@ -22,6 +23,24 @@ def cmd(s,delay=.16):
     vm.stdin.write(s+'\n')
     vm.stdin.flush()
     time.sleep(delay)
+def pointer(x,y):
+    with socket.socket(socket.AF_UNIX) as sock:
+        sock.connect('/tmp/crab-qmp')
+        reader=sock.makefile('rb')
+        reader.readline()
+        def execute(op,**kw):
+            sock.sendall((json.dumps({"execute":op,"arguments":kw})+"\n").encode())
+            while True:
+                result=json.loads(reader.readline())
+                if "error" in result: raise RuntimeError(result)
+                if "return" in result: return result["return"]
+        execute('qmp_capabilities')
+        execute('input-send-event',events=[{"type":"abs","data":{"axis":a,"value":v}} for a,v in [('x',x),('y',y)]])
+        time.sleep(.2)
+        for down in (True,False):
+            execute('input-send-event',events=[{"type":"btn","data":{"button":"left","down":down}}])
+            time.sleep(.12)
+
 def key(k,t=.13): cmd('sendkey '+k+' 40',t)
 def type_text(text):
     for c in text: key({'-':'minus',' ':'spc'}.get(c,c))
@@ -39,9 +58,8 @@ def shot(name):
 def find(words,word):
     return next(((x,y) for t,x,y in words if t.strip(' .:|_[]()').lower()==word and x>w*.24),None)
 def click(x,y,delay=1):
-    cmd(f'mouse_move {int(x*32767/w)} {int(y*32767/h)}')
-    cmd('mouse_button 1')
-    cmd('mouse_button 0',delay)
+    pointer(int(x*32767/w),int(y*32767/h))
+    time.sleep(delay)
 def advance(words):
     pos=find(words,'next')
     if pos: click(*pos,2)
