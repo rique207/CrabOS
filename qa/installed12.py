@@ -105,22 +105,17 @@ try:
     click(1010+(w-1280)//2,692+(h-800)//2,2)
     pointer(2000,2000,False)
     words=shot('review')
-    install=next(((x,y) for t,x,y in words if 'install' in t.lower() and x>w*.6 and y>h*.7),None)
-    if not install and (w,h)==(1280,800) and any('/dev/vda' in t for t,_,_ in words):
-        install=(1008,692)
-    if not install: raise RuntimeError('Check summary')
-    click(*install)
-    pointer(2000,2000,False)
+    assert (w,h)==(1280,800) and any('/dev/vda' in t for t,_,_ in words)
+    click(1008,692,3)
     words=shot('confirm')
-    pos=find(words,'now')
-    if pos: click(*pos)
-    else: key('alt-i')
+    if not any(t.lower() in ('undo','continue','changes.','changes','now') for t,_,_ in words): raise RuntimeError('No confirmation')
+    click(738,406,2)
     pointer(2000,2000,False)
     for i in range(28):
         time.sleep(10)
         words=shot('progress'+str(i))
         if find(words,'failed') or find(words,'error'): raise RuntimeError('Check installation log')
-        if find(words,'done') or find(words,'finished') or find(words,'all') and find(words,'set'): break
+        if i>=2 and (find(words,'done') or find(words,'finished') or find(words,'restart')): break
     else: raise RuntimeError('Installation timed out')
     cmd('system_powerdown',5)
     if vm.poll() is None: vm.terminate()

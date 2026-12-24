@@ -2,7 +2,7 @@ name: Cold boot verification
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/installed12.yml']
+    paths: ['qa/installed12.py', '.github/workflows/installed12.yml']
 permissions:
   actions: read
   contents: read
