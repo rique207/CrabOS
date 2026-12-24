@@ -16,6 +16,7 @@ while read -r icon targets; do
   sed -i 's/stroke-width="2"/stroke-width="1.75"/' "$file"
   if [[ $target == crab-* ]]; then
     sed -i 's/currentColor/#ff903d/g' "$file"
+    rsvg-convert -w 48 -h 48 "$file" -o "${file%.svg}.png"
   else
     while read -r dest; do
       install -Dm644 "$file" "$out/usr/share/crabos/symbols/${dest#fs/usr/share/icons/Cosmic/scalable/}"

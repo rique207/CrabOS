@@ -90,7 +90,10 @@ try:
     key('ctrl-alt-f3',4)
     time.sleep(2)
     shot('tty')
-    type_text('systemctl status cosmic-greeter')
+    type_text('journalctl --user -b --no-pager')
+    key('ret',3)
+    shot('logs')
+    type_text('pgrep -af cosmic')
     key('ret',2)
     shot('status')
 finally:

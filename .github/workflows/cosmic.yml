@@ -14,7 +14,7 @@ jobs:
       - run: |
           curl -fsSL --retry 3 "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$GITHUB_SHA" | tar -xz --strip-components=1
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends debootstrap grub-efi-amd64-bin grub-common mtools syslinux-common squashfs-tools xorriso isolinux imagemagick tesseract-ocr python3-pil qemu-system-x86 qemu-utils ovmf
+          sudo apt-get install -y --no-install-recommends debootstrap grub-efi-amd64-bin grub-common mtools syslinux-common squashfs-tools xorriso isolinux imagemagick librsvg2-bin tesseract-ocr python3-pil qemu-system-x86 qemu-utils ovmf
       - uses: actions/cache@v4
         id: base
         with:
@@ -50,7 +50,7 @@ jobs:
           sudo rm fs/etc/resolv.conf
           sudo cp -L /etc/resolv.conf fs/etc/resolv.conf
           sudo chroot fs apt-get update -qq
-          sudo chroot fs env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends xdg-utils
+          sudo chroot fs env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends xdg-utils librsvg2-common libxkbcommon-x11-0 libssl3t64 libdbus-1-3 libasound2t64 libpulse0 libx11-xcb1 libfontconfig1 libwayland-client0 libgl1 libx11-6 libudev1 libvulkan1
           sudo chroot fs apt-get clean
           sudo find fs/var/lib/apt/lists -type f -delete
           sudo rm fs/etc/resolv.conf
@@ -66,6 +66,7 @@ jobs:
           name: weather
       - run: |
           bash cosmic/pack.sh
+          sudo chroot fs bash -c 'for f in /usr/bin/cosmic-* /usr/bin/crab-setup; do echo "$f"; ldd "$f" | grep "not found" || true; done'
           sudo bash cosmic/image.sh
           sha256sum CrabOS-COSMIC.deb | sudo tee -a SHA256SUMS
           sha256sum -c SHA256SUMS

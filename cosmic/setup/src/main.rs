@@ -5,7 +5,7 @@ fn launch(args:&[&str])->Result<gio::Subprocess,glib::Error>{
 }
 fn decorate(button:&Button,icon:&str,title:&str,description:&str){
     let row=Box::new(gtk::Orientation::Horizontal,14);
-    let image=gtk::Image::from_file(format!("/usr/share/icons/hicolor/scalable/actions/crab-{icon}.svg"));
+    let image=gtk::Image::from_file(format!("/usr/share/icons/hicolor/scalable/actions/crab-{icon}.png"));
     image.set_pixel_size(24);
     row.append(&image);
     let text=Box::new(Vertical,3);
@@ -13,7 +13,7 @@ fn decorate(button:&Button,icon:&str,title:&str,description:&str){
     let name=Label::new(Some(title));name.set_xalign(0.);name.add_css_class("strong");text.append(&name);
     let note=Label::new(Some(description));note.set_xalign(0.);note.set_wrap(true);note.add_css_class("muted");text.append(&note);
     row.append(&text);
-    let arrow=gtk::Image::from_file("/usr/share/icons/hicolor/scalable/actions/crab-next.svg");arrow.set_pixel_size(18);row.append(&arrow);
+    let arrow=gtk::Image::from_file("/usr/share/icons/hicolor/scalable/actions/crab-next.png");arrow.set_pixel_size(18);row.append(&arrow);
     button.set_child(Some(&row));
 }
 fn main(){
@@ -37,12 +37,12 @@ fn main(){
         title.set_xalign(0.);title.add_css_class("hero");col.append(&title);
         let info=Label::new(Some(if live{"Choose how you’d like to get started. You can install later from the app library."}else{"Choose a landscape that follows local time. You can change this later in CrabOS Setup."}));
         info.add_css_class("muted");info.set_wrap(true);info.set_xalign(0.);col.append(&info);
-        let msg=Label::new(None);msg.set_wrap(true);msg.set_xalign(0.);
+        let msg=Label::new(None);msg.set_visible(!live);msg.set_wrap(true);msg.set_xalign(0.);
         if live{
             let install=Button::with_label("Install CrabOS");
             decorate(&install,"download","Install CrabOS","Choose your language, keyboard and installation drive.");
             let status=msg.clone();
-            install.connect_clicked(move |_|if launch(&["/usr/local/bin/crabos-install"]).is_err(){status.set_label("Unable to start the installer.")});
+            install.connect_clicked(move |_|if launch(&["/usr/local/bin/crabos-install"]).is_err(){status.set_visible(true);status.set_label("Unable to start the installer.")});
             col.append(&install);
         }else{
             let choices=gtk::DropDown::from_strings(&["Keep current wallpaper","Lake","Dunes","Pacific","Stop automatic changes"]);
