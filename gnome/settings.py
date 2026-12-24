@@ -22,7 +22,7 @@ button:hover {background:rgba(255,255,255,0.10);}
 button.suggested-action, switch:checked {background:#ce5711;color:white;}
 #card {background:rgba(18,19,23,0.55);border-radius:11px;padding:10px 15px;}
 #nav image {color:#ff994c;}
-#nav {padding:12px;border-right:1px solid #ffffff16;}
+#nav {padding:12px;border-right:1px solid rgba(255,255,255,0.09);}
 #nav button {padding:10px;}
 headerbar button.close, headerbar button.minimize, headerbar button.maximize {padding:0;min-width:16px;min-height:16px;border-radius:50%;color:transparent;}
 headerbar button.close {background:#fa6963;}
