@@ -1,5 +1,5 @@
-window.background.csd:not(.maximized):not(.fullscreen) { border-radius: 20px; }
-windowcontrols button image {color:white;background:rgba(120,120,128,.35);border-radius:50%;padding:5px;}
-windowcontrols button.close image {background:#ff7200;}
-.navigation-sidebar row:selected { background-color: #d65b07; color: white; }
-headerbar {background:rgba(30,31,38,.91);color:#fff;}
+window.background.csd:not(.maximized):not(.fullscreen) {border-radius:20px;}
+windowcontrols button image {border-radius:50%;padding:5px;}
+windowcontrols button.close image,.navigation-sidebar row:selected {background-color:@accent_bg_color;color:@accent_fg_color;}
+headerbar {background:alpha(@headerbar_bg_color,0.84);}
+window.background.csd:not(.maximized) {background-color:alpha(@window_bg_color,0.94);}

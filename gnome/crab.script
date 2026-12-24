@@ -4,7 +4,7 @@ logo = Image("logo.png");
 mark = Sprite(logo);
 mark.SetX((Window.GetWidth()-logo.GetWidth())/2);
 mark.SetY(Window.GetHeight()/2-logo.GetHeight()/2-15);
-dots = Image.Text("•   •   •",1,0.48,0.16);
+dots = Image.Text("Welcome back",1,0.48,0.16);
 pulse = Sprite(dots);
 pulse.SetX((Window.GetWidth()-dots.GetWidth())/2);
 pulse.SetY(Window.GetHeight()/2+58);

@@ -1,0 +1,23 @@
+#!/bin/bash
+set -eu
+pid=
+trap 'if [[ -n $pid ]]; then kill "$pid" || true; fi' EXIT
+while [[ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]]; do
+ choice=$(gsettings get org.crabos.desktop wallpaper | tr -d "'")
+ hour=$((10#$(date +%H)))
+ case "$choice" in
+  Day|Night) name=$choice;;
+  Lake|Dunes|Pacific)
+    phase=2
+    if ((hour>=6 && hour<17)); then phase=0; elif ((hour>=17 && hour<20)); then phase=1; fi
+    name="$choice-$phase";;
+  *) name=Night;;
+ esac
+ if [[ "$name" != "${last:-}" ]]; then
+    if [[ -n $pid ]]; then kill "$pid" || true; wait "$pid" || true; fi
+    swaybg -m fill -i "/usr/share/crabos/$name.png" &
+    pid=$!
+    last=$name
+ fi
+ sleep 3
+done

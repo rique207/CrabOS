@@ -4,8 +4,7 @@ fn main() -> io::Result<()> {
     let tmp=Path::new("cursor-build");
     fs::create_dir(tmp)?;
     for (name,x,y,shape) in [
-        ("CrabArrow",5,3,r##"<path d="M5 4 Q4.8 2.8 6.1 3.6 L25.4 18.2 Q26.7 19.5 24.9 19.7 L17.5 19.8 L21.5 27 Q22 28 20.7 28.7 L18.2 29.7 Q17.2 30 16.7 29 L12.4 21.3 L7.2 26 Q5.6 27.1 5.5 25 Z" fill="#191c24" stroke="white" stroke-width="1.85" stroke-linejoin="round"/>
-<path d="M8.2 9.5 L15 14.8" stroke="#ff903f" stroke-linecap="round" stroke-width="2.4"/>"##),
+        ("CrabArrow",5,3,r##"<path d="M5 3.6 Q5 2.5 6 3.3 L24 18.4 Q25 19.5 23.6 19.5 L16.5 19.5 L20 27 Q20.5 28 19.5 28.5 L17 29.5 Q16 30 15.6 29 L12 21.3 L6 27 Q5 28 5 26.5 Z" fill="#121216" stroke="white" stroke-width="1.7" stroke-linejoin="round"/>"##),
         ("CrabDot",16,16,r##"<circle cx="16" cy="16" r="7.5" fill="#151923" stroke="white" stroke-width="2"/><circle cx="16" cy="16" r="4.3" fill="#ff8b38"/>"##)
     ]{
         let dir=Path::new("fs/usr/share/icons").join(name);

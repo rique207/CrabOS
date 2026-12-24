@@ -1,6 +1,6 @@
 use gtk::{gio,glib,prelude::*,Align,Application,ApplicationWindow,Box as Row,Button,Label,Orientation::{Horizontal,Vertical}};
 use gtk4_layer_shell::{LayerShell,Edge,Layer};
-use std::{process::Command,fs,cell::Cell,rc::Rc,time::Duration};
+use std::{fs,cell::Cell,rc::Rc,time::Duration};
 
 fn run(bin:&str,args:&[&str]){
     let mut argv=vec![std::ffi::OsStr::new(bin)];
@@ -96,13 +96,20 @@ fn dock(app:&Application){
         ("Firefox","firefox-esr","firefox-esr",&[][..]),
         ("Software","org.gnome.Software","gnome-software",&[][..]),
         ("Desktop","preferences-desktop","crab-desktop",&["--widgets"][..]),
-        ("Editor","org.gnome.TextEditor","crab-desktop",&["--editor"][..]),
+        ("Editor","accessories-text-editor","crab-desktop",&["--editor"][..]),
         ("Terminal","Alacritty","alacritty",&[][..]),
         ("Install","drive-harddisk","crabos-install",&[][..])
     ]{
         if name=="Install" && !std::path::Path::new("/run/live/medium").exists(){continue;}
         let b=action("",cmd,args);
-        let image=gtk::Image::from_icon_name(icon);
+        let image=gtk::Image::from_icon_name(if icon=="coast-files" {"system-file-manager"} else {icon});
+        let reload=move |image:&gtk::Image|{
+            let path=glib::user_data_dir().join("icons/CoastPersonal/scalable").join(format!("{icon}.png"));
+            if path.exists(){image.set_from_file(Some(path));}
+        };
+        reload(&image);
+        let target=image.clone();
+        glib::timeout_add_seconds_local_once(35,move ||reload(&target));
         image.set_pixel_size(50);
         b.set_child(Some(&image));
         b.set_tooltip_text(Some(name));

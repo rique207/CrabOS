@@ -1,0 +1,7 @@
+#!/bin/bash
+set -eu
+exec 8>"$XDG_RUNTIME_DIR/coast-lock"
+flock -n 8 || exit 0
+paplay /usr/share/crabos/lock.wav || true
+swaylock -i /usr/share/crabos/Night.png --indicator-radius 56 --ring-color ff872b --inside-color 191921bd --key-hl-color ffc271
+paplay /usr/share/crabos/unlock.wav || true

@@ -1,5 +1,5 @@
 use gtk::{gio,glib,prelude::*, Align, Box as Row, Button, Label, Orientation::{Horizontal,Vertical}, Application, ApplicationWindow};
-use std::{process::Command,};
+
 
 fn icon(name:&str,size:i32)->gtk::Image {
     let i=gtk::Image::from_icon_name(name);
@@ -22,8 +22,9 @@ fn card(parent:&Row,title:&str,image:&str,control:&impl IsA<gtk::Widget>){
     parent.append(&r);
 }
 fn desktop_options(win:&ApplicationWindow) {
-    let dialog=gtk::Window::builder().transient_for(win).modal(true)
-        .title("Desktop").default_width(430).resizable(false).build();
+    let dialog=win;
+    dialog.set_title(Some("Desktop"));
+    dialog.set_default_size(440,440);
     dialog.add_css_class("settings");
     let col=Row::new(Vertical,8);
     col.add_css_class("options");
@@ -33,12 +34,22 @@ fn desktop_options(win:&ApplicationWindow) {
         widgets.bind(key,&control,"active").build();
         card(&col,name,img,&control);
     }
-    let note=label("Optional icons for folders and third-party apps");
+    let wall=gtk::DropDown::from_strings(&["Night","Day","Lake","Dunes","Pacific"]);
+    let names=["Night","Day","Lake","Dunes","Pacific"];
+    wall.set_selected(names.iter().position(|v|widgets.string("wallpaper")==*v).unwrap_or(0) as u32);
+    wall.connect_selected_notify(move |s|if let Some(v)=names.get(s.selected() as usize){let _=widgets.set_string("wallpaper",v);});
+    card(&col,"Wallpaper","image-x-generic-symbolic",&wall);
+    let colors=["orange","blue","teal","green","yellow","red","pink","purple","slate"];
+    let picker=gtk::DropDown::from_strings(&colors);
+    let ui=gio::Settings::new("org.gnome.desktop.interface");
+    picker.set_selected(colors.iter().position(|v|ui.string("accent-color")==*v).unwrap_or(0) as u32);
+    picker.connect_selected_notify(move |s|if let Some(v)=colors.get(s.selected() as usize){let _=ui.set_string("accent-color",v);});
+    card(&col,"Accent","applications-graphics-symbolic",&picker);
+    let note=label("Optional app icons");
     note.set_margin_top(12);
     col.append(&note);
     let links=Row::new(Horizontal,6);
     links.append(&gtk::LinkButton::with_label("https://macosicons.com/","macOSicons"));
-    links.append(&gtk::LinkButton::with_label("https://github.com/sameerasw/mac-icons","sameerasw"));
     col.append(&links);
     let actions=Row::new(Horizontal,6);
     let get=Button::with_label("Download & apply");
@@ -75,7 +86,7 @@ fn desktop_options(win:&ApplicationWindow) {
     col.append(&actions);
     col.append(&status);
     dialog.set_child(Some(&col));
-    dialog.set_application(win.application().as_ref());dialog.present();
+    dialog.present();
 }
 
 fn updates(win:&ApplicationWindow) {

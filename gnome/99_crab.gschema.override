@@ -21,6 +21,15 @@ sources=[('xkb','us')]
 xkb-options=[]
 
 [org.gnome.shell]
-enabled-extensions=['coast@crabos']
-favorite-apps=['org.gnome.Nautilus.desktop','firefox-esr.desktop','org.gnome.Software.desktop','org.crabos.Settings.desktop','org.gnome.TextEditor.desktop','org.gnome.Console.desktop']
+enabled-extensions=[]
+favorite-apps=['org.gnome.Nautilus.desktop','firefox-esr.desktop','org.gnome.Software.desktop','org.gnome.Settings.desktop','org.gnome.TextEditor.desktop','Alacritty.desktop']
 welcome-dialog-last-shown-version='48.0'
+[org.gnome.desktop.screensaver]
+lock-enabled=true
+lock-delay=uint32 0
+
+[org.gnome.desktop.session]
+idle-delay=uint32 300
+
+[org.gnome.desktop.lockdown]
+disable-lock-screen=false

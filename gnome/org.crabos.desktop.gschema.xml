@@ -2,5 +2,6 @@
   <schema id="org.crabos.desktop" path="/org/crabos/desktop/">
     <key name="calendar" type="b"><default>true</default><summary>Show calendar widget</summary></key>
     <key name="system" type="b"><default>true</default><summary>Show system widget</summary></key>
+  <key name="wallpaper" type="s"><default>'Night'</default></key>
   </schema>
 </schemalist>

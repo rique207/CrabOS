@@ -1,0 +1,16 @@
+#!/bin/sh
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
+lxpolkit &
+if [ ! -f "$HOME/.local/share/icons/CoastPersonal/.coast12" ]; then
+ (sleep 8; coast-icons && touch "$HOME/.local/share/icons/CoastPersonal/.coast12") &
+fi
+(sleep 90; v=$(curl -fsSL --max-time 20 https://raw.githubusercontent.com/rique207/CrabOS/main/updates/Coast.version | cut -d' ' -f1)
+ if [ -n "$v" ] && dpkg --compare-versions "$v" gt "$(dpkg-query -W -f='${Version}' crabos-coast)"; then notify-send 'CrabOS' 'Open Software Update to install a new version.'; fi) &
+mako --background-color '#22232adf' --border-color '#ff873b' --border-radius 16 --on-notify 'exec paplay /usr/share/crabos/notification.wav' &
+swayidle -w timeout 300 'coast-lock' before-sleep 'coast-lock --sleep' &
+paplay /usr/share/crabos/login.wav &
+/usr/lib/crabos/wallpaper &
+while true; do
+ LD_PRELOAD=libgtk4-layer-shell.so.0 coast
+ sleep 2
+done &
