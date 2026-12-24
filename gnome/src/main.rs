@@ -74,7 +74,7 @@ fn desktop_options(win:&ApplicationWindow) {
         let other=reset_ref.clone();
         let message=text.clone();
         glib::MainContext::default().spawn_local(async move{
-            let ok=match gio::Subprocess::new(&[std::ffi::OsStr::new("/usr/local/bin/coast-icons")],gio::SubprocessFlags::NONE){
+            let ok=match gio::Subprocess::newv(&[std::ffi::OsStr::new("/usr/local/bin/coast-icons")],gio::SubprocessFlags::NONE){
                 Ok(p)=>p.wait_check_future().await.is_ok(),
                 Err(_)=>false,
             };
@@ -138,7 +138,7 @@ fn settings(win:&ApplicationWindow) {
     let title=gtk::CenterBox::new();
     title.add_css_class("title-strip");
     let heading=Label::new(Some("Settings"));
-    heading.set_margin_end(216);
+    heading.set_margin_end(224);
     title.set_center_widget(Some(&heading));
     let controls=gtk::WindowControls::new(gtk::PackType::End);
     controls.set_decoration_layout(Some(":minimize,maximize,close"));

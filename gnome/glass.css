@@ -11,8 +11,8 @@ button.current,switch:checked,scale highlight,.orange,.orange button {background
 entry,searchentry,dropdown button,fontbutton button {color:#fff;background:rgba(255,255,255,.09);border-radius:12px;}
 searchentry {margin-bottom:10px;}
 windowhandle {min-height:38px;font-weight:bold;font-size:17px;}
-windowcontrols button {min-width:22px;min-height:22px;padding:1px;}
-windowcontrols button image {background:rgba(255,255,255,.11);color:white;border-radius:50%;padding:3px;}
+windowcontrols button {min-width:20px;min-height:20px;padding:0;}
+windowcontrols button image {background:rgba(255,255,255,.11);color:white;border-radius:50%;padding:2px;}
 windowcontrols button.close image {background:#ff7200;}
 .preview {border:2px solid #ff7b13;padding:1px;}
 .blue,.blue button {background:#3584e4;}
@@ -28,7 +28,7 @@ windowcontrols button.close image {background:#ff7200;}
 .spot list {background:transparent;margin:0 12px 12px;color:white;}
 .spot row {border-radius:14px;}
 .spot row:selected {background:rgba(255,119,20,.75);}
-.rail button {padding:7px 12px;min-height:23px;}
+.rail button {padding:6px 12px;min-height:22px;}
 .rail entry {margin-bottom:8px;padding:4px 10px;}
 .rail entry image {margin-right:8px;color:white;}
 .title-strip {font-size:17px;font-weight:600;}
@@ -41,3 +41,6 @@ window.spot {background:rgba(38,39,47,.87);}
 .options {padding:20px;}
 .options button:not(.current) {background-color:rgba(255,255,255,.09);}
 .options link {color:#ff994c;}
+.settings switch:checked {background:#ff7600;outline:none;border:0;box-shadow:none;}
+.settings scale trough highlight {background:#ff7900;}
+.settings .options button.current {background:#c95408;}

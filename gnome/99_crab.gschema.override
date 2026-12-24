@@ -22,5 +22,5 @@ xkb-options=[]
 
 [org.gnome.shell]
 enabled-extensions=['coast@crabos']
-favorite-apps=['org.gnome.Nautilus.desktop','firefox-esr.desktop','org.gnome.Software.desktop','crab-settings.desktop','org.gnome.TextEditor.desktop','org.gnome.Console.desktop']
+favorite-apps=['org.gnome.Nautilus.desktop','firefox-esr.desktop','org.gnome.Software.desktop','org.crabos.Settings.desktop','org.gnome.TextEditor.desktop','org.gnome.Console.desktop']
 welcome-dialog-last-shown-version='48.0'

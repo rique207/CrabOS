@@ -28,7 +28,8 @@ gnome/target/release/cursors
 cp gnome/{extension.js,widgets.js,metadata.json,stylesheet.css} "$ext/"
 install -Dm755 desktop/crabos-install fs/usr/local/bin/crabos-install
 install -Dm755 gnome/target/release/crab-desktop fs/usr/local/bin/crab-settings
-cp gnome/crab*.desktop "$share/applications/"
+cp gnome/crab-install.desktop "$share/applications/"
+cp gnome/crab-settings.desktop "$share/applications/org.crabos.Settings.desktop"
 rm -f "$share"/applications/calamares*.desktop fs/etc/xdg/autostart/calamares-desktop-icon.desktop
 cp -r calamares/. fs/etc/calamares/
 sed -i '/lpadmin\|scanner\|bluetooth\|floppy/d' fs/etc/calamares/modules/users.conf
