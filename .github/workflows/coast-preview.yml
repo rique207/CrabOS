@@ -17,17 +17,17 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 51598480708
+          run-id: 51599395767
           name: package
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 51598480708
+          run-id: 51599395767
           name: image
       - name: Validate, publish, and download again
         run: |
           set -euo pipefail
-          for run in 51598480708 51598524607; do
+          for run in 51599395767 51599460353; do
             test "$(gh run view "$run" --json conclusion --jq .conclusion)" = success
           done
           sha256sum -c SHA256SUMS
@@ -40,8 +40,8 @@ jobs:
           echo '957f82d72d413f4577f45bfad03237b1dd6f8693eddc226ac452f9c5d4187012  firmware-mediatek.deb' | sha256sum -c -
           zip CrabOS-WiFi.zip firmware-mediatek.deb repair.sh network.sh
           sha256sum Coast.deb Coast.version CrabOS-WiFi.zip >>SHA256SUMS
-          gh release create v1.2.0-rc1 --prerelease --target "$GITHUB_SHA" --title "CrabOS 1.2 RC1 · Coast Rust Preview" --notes-file release.md CrabOS-1.2-amd64.iso SHA256SUMS Coast.deb Coast.version CrabOS-WiFi.zip
+          gh release create v1.2.0 --prerelease --target "$GITHUB_SHA" --title "CrabOS 1.2 · Coast Rust Preview" --notes-file release.md CrabOS-1.2-amd64.iso SHA256SUMS Coast.deb Coast.version CrabOS-WiFi.zip
           mkdir check
-          gh release download v1.2.0-rc1 --dir check
+          gh release download v1.2.0 --dir check
           cmp SHA256SUMS check/SHA256SUMS
           (cd check && sha256sum -c SHA256SUMS)
