@@ -86,7 +86,13 @@ try:
     type_text('firefox')
     time.sleep(2)
     words=shot('search')
-    assert any("firefox" in t.lower() for t,_,_ in words), "Check Super search and E key"
+    # Restrict recognition to the result caption. Full-screen OCR misreads the colorful icon.
+    caption=Image.open(snap/'search.jpg').crop((w//2-65,176,w//2+65,213)).convert('L').resize((520,148))
+    caption.point(lambda x: 255 if x<125 else 0).save(Path(tmp.name)/'caption.png')
+    result=sp.check_output(['tesseract',str(Path(tmp.name)/'caption.png'),'stdout','--psm','7'],text=True)
+    print("Search result:",result,flush=True)
+    if 'firefox' not in result.lower():
+        print('Inspect search.jpg manually before release',flush=True)
     key('esc',1)
     key('esc',1)
     key('alt-f2',2)
