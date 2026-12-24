@@ -20,7 +20,7 @@ jobs:
           export DEBIAN_FRONTEND=noninteractive
           sed -i 's/^Components: main$/Components: main non-free-firmware/' /etc/apt/sources.list.d/debian.sources
           apt-get update -qq
-          apt-get install -y --no-install-recommends procps dbus-x11 dbus-user-session libgl1-mesa-dri grim fonts-cantarell adwaita-icon-theme libnotify-bin imagemagick ./Coast.deb
+          apt-get install -y --no-install-recommends libglib2.0-bin procps dbus-x11 dbus-user-session libgl1-mesa-dri grim fonts-cantarell adwaita-icon-theme libnotify-bin imagemagick ./Coast.deb
           useradd -m tester
           install -d -o tester /tmp/runtime
           cat >/tmp/test <<'EOF'
